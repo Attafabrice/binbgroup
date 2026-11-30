@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class PasswordResetController extends Controller
@@ -23,10 +23,27 @@ class PasswordResetController extends Controller
     }
 
     public function reset(Request $request, string $token){
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        // Token déjà utilisé ou expiré : page claire plutôt qu'un formulaire voué à l'échec
+        $user = Password::getUser(['email' => (string) $request->query('email')]);
+        if (! $user || ! Password::tokenExists($user, $token)) {
+            return view('auth.reset-expired');
+        }
         return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
     }
 
     public function update(Request $request){
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         $data = $request->validate([
             'token'    => ['required'],
             'email'    => ['required', 'email'],
@@ -34,11 +51,15 @@ class PasswordResetController extends Controller
         ]);
 
         $status = Password::reset($data, function ($user, $password) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save(); // haché par le cast
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
             event(new PasswordReset($user));
         });
-        return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', 'Mot de passe modifié. Vous pouvez vous connecter.')
-            : back()->withInput($request->only('email'))->withErrors(['email' => 'Lien invalide ou expiré. Refaites une demande.']);
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')->with('status', 'Mot de passe défini avec succès. Vous pouvez maintenant vous connecter.');
+        }
+
+        // Token absent : souvent un second envoi après un premier succès
+        return redirect()->route('login')->with('status', 'Ce lien a déjà été utilisé ou a expiré. Si vous avez déjà défini votre mot de passe, connectez-vous. Sinon, demandez un nouveau lien.');
     }
 }

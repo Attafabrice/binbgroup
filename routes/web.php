@@ -34,11 +34,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/inscription', [RegisterController::class, 'store'])->middleware('throttle:5,1');
     Route::get('/mot-de-passe-oublie', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/mot-de-passe-oublie', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
-    Route::get('/reinitialiser-mot-de-passe/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
-    Route::post('/reinitialiser-mot-de-passe', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
 Route::post('/deconnexion', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::get('/reinitialiser-mot-de-passe/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+Route::post('/reinitialiser-mot-de-passe', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 Route::get('avatars/{user}', AvatarController::class)->middleware('auth')->name('avatar');
 
 // Demande de devis : reste sur Filament pour l'instant, en URL directe
@@ -85,6 +85,7 @@ Route::middleware(['auth', 'staff'])->prefix('gestion')->name('admin.')->group(f
     Route::get('devis', [QuoteController::class, 'index'])->name('quotes.index');
     Route::get('devis/{quote}', [QuoteController::class, 'show'])->name('quotes.show');
     Route::put('devis/{quote}', [QuoteController::class, 'update'])->name('quotes.update');
+    Route::get('devis/{quote}/pdf', [QuoteController::class, 'pdf'])->name('quotes.pdf');
     Route::post('devis/{quote}/lignes', [QuoteController::class, 'addItem'])->name('quotes.items.store');
     Route::delete('devis/{quote}/lignes/{item}', [QuoteController::class, 'removeItem'])->name('quotes.items.destroy');
     Route::post('devis/{quote}/envoyer', [QuoteController::class, 'send'])->name('quotes.send');
@@ -184,6 +185,7 @@ Route::middleware(['auth', 'client'])->prefix('mon-espace')->name('client.')->gr
     //Mes devis et projets
     Route::get('devis', [ClientQuoteController::class, 'index'])->name('quotes.index');
     Route::get('devis/{quote}', [ClientQuoteController::class, 'show'])->name('quotes.show');
+    Route::get('devis/{quote}/pdf', [ClientQuoteController::class, 'pdf'])->name('quotes.pdf');
     Route::post('devis/{quote}/accepter', [ClientQuoteController::class, 'accept'])->name('quotes.accept');
     Route::post('devis/{quote}/refuser', [ClientQuoteController::class, 'refuse'])->name('quotes.refuse');
 

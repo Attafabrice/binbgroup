@@ -42,11 +42,14 @@ body {
 }
 
 .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
     width: var(--sidebar-w);
     background: #111827;
     color: #fff;
     padding: 1.25rem 0;
-    flex-shrink: 0;
+    z-index: 30;
+    overflow-y: auto;
 }
 
 .brand {
@@ -73,6 +76,8 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
 }
 
 .topbar {
@@ -562,4 +567,130 @@ tr.unread td {
     gap: .5rem;
     color: inherit;
     text-decoration: none;
+}
+/* =========================================================
+   Footer Admin (autonome)
+   ========================================================= */
+.admin-footer {
+    margin-top: auto;
+    background-color: #0b1016;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.9375rem;
+    padding-top: 60px;
+    border-top: 1px solid #1f2937;
+}
+
+.admin-footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.3fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+.admin-footer-brand .logo-img {
+    width: 48px; /* Ajuste la taille selon ton besoin */
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+    mix-blend-mode: multiply; 
+}
+
+.admin-footer-brand .logo-text {
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.1;
+}
+
+.admin-footer-brand .logo-text span {
+    color: #e20515;
+}
+
+.admin-footer-brand p {
+    max-width: 320px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Colonnes */
+.admin-footer-col h3 {
+    margin-bottom: 16px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.admin-footer-col ul {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-footer-col a {
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition: color 0.2s;
+    font-size: 0.9rem;
+}
+
+.admin-footer-col a:hover {
+    color: #fff;
+}
+
+/* Bottom Bar */
+.admin-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.875rem;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.admin-footer-top:hover {
+    color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .admin-footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .admin-footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+    }
 }

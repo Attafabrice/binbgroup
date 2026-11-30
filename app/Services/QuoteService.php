@@ -5,14 +5,16 @@ namespace App\Services;
 use App\Enums\{QuoteRequestStatus, QuoteStatus};
 use App\Models\{Project, Quote, User};
 use App\Notifications\QuoteSent;
-use DomainException;
 use Illuminate\Support\Facades\{DB, Notification};
 use App\Notifications\TeamAlert;
 use App\Support\TeamNotifier;
+use DomainException;
 use Throwable;
 
 class QuoteService
 {
+    public function __construct(private QuotePdf $pdf) {}
+
     /** @return bool true si l'email est parti */
     public function send(Quote $q): bool{
         $q->refresh();
@@ -28,6 +30,12 @@ class QuoteService
             $q->update(['status' => QuoteStatus::Envoye, 'sent_at' => now()]);
             $q->quoteRequest?->update(['status' => QuoteRequestStatus::DevisEnvoye]);
         });
+        
+        try {
+            $this->pdf->store($q->refresh());
+        } catch (Throwable $e) {
+            report($e); // l'envoi du devis reste valide
+        }
 
         $email = $q->client?->email ?? $q->client?->user?->email ?? $q->quoteRequest?->email;
         if (blank($email)) {

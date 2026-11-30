@@ -62,4 +62,8 @@ class QuoteController extends Controller
         }
         return redirect()->route('client.quotes.show', $quote)->with('success', 'Devis refusé.');
     }
+
+    public function pdf(Quote $quote, \App\Services\QuotePdf $pdf){
+        return $pdf->download($this->owned($quote));
+    }
 }

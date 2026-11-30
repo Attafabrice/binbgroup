@@ -7,8 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\{AcceptOfflineRequest, StoreQuoteItemRequest, UpdateQuoteRequest};
 use App\Models\{Quote, QuoteItem};
 use App\Services\QuoteService;
-use DomainException;
 use Illuminate\Http\Request;
+use DomainException;
+use App\Services\QuotePdf;
 
 class QuoteController extends Controller
 {
@@ -27,7 +28,6 @@ class QuoteController extends Controller
     public function show(Quote $quote){
         $this->authorize('view', $quote);
         $quote->load(['client', 'service', 'items', 'quoteRequest', 'project', 'acceptedBy']);
-
         return view('admin.quotes.show', ['q' => $quote]);
     }
 
@@ -54,7 +54,6 @@ class QuoteController extends Controller
     public function removeItem(Quote $quote, QuoteItem $item){
         $this->authorize('update', $quote);
         abort_unless($item->quote_id === $quote->id, 404);
-
         return $this->run(fn () => $item->delete(), 'Ligne supprimée.');
     }
 
@@ -91,5 +90,10 @@ class QuoteController extends Controller
             return back()->with('error', $e->getMessage());
         }
         return back()->with('success', $ok);
+    }
+
+    public function pdf(Quote $quote, \App\Services\QuotePdf $pdf){
+        $this->authorize('view', $quote);
+        return $pdf->download($quote);
     }
 }

@@ -45,6 +45,68 @@
             @if (session('error'))   <div class="alert alert-danger">{{ session('error') }}</div> @endif
             @yield('content')
         </main>
+
+        {{-- ========================================================= --}}
+        {{-- FOOTER ADMIN (autonome)                                   --}}
+        {{-- ========================================================= --}}
+        <footer class="admin-footer">
+            <div class="admin-footer-grid">
+                        {{-- Colonne 1 : Brand --}}
+                <div class="admin-footer-brand">
+                    <div class="admin-footer-logo">
+                        {{-- Remplace le chemin par le bon emplacement de ton image --}}
+                        <img src="{{ asset('assets/icons/favicon-192.webp') }}" alt="Logo BinB' group" class="logo-img">
+                        <span class="logo-text">BinB' <span>group</span></span>
+                    </div>
+                    <p>Entreprise ivoirienne de construction, de travaux publics, de maintenance informatique et de services aux entreprises.</p>
+                </div>
+
+                {{-- Colonne 2 : Navigation --}}
+                <div class="admin-footer-col">
+                    <h3>Navigation</h3>
+                    <ul>
+                        <li><a href="{{ route('home') }}#accueil">Accueil</a></li>
+                        <li><a href="{{ route('home') }}#a-propos">À propos</a></li>
+                        <li><a href="{{ route('home') }}#services">Services</a></li>
+                        <li><a href="{{ route('home') }}#realisations">Réalisations</a></li>
+                        <li><a href="{{ route('home') }}#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                {{-- Colonne 3 : Services --}}
+                <div class="admin-footer-col">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="{{ route('home') }}#services" data-tab="tab-le-batiment">Le Bâtiment</a></li>
+                        <li><a href="{{ route('home') }}#services" data-tab="tab-evenementiel">Événementiel</a></li>
+                        <li><a href="{{ route('home') }}#services" data-tab="tab-foncier">Foncier</a></li>
+                        <li><a href="{{ route('home') }}#services" data-tab="tab-fourniture-de-bureaux">Fourniture de bureaux</a></li>
+                        <li><a href="{{ route('home') }}#services" data-tab="tab-la-route">La route</a></li>
+                    </ul>
+                </div>
+
+                {{-- Colonne 4 : Contact --}}
+                <div class="admin-footer-col">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:contact@binbgroup.com">contact@binbgroup.com</a></li>
+                        <li>Cocody 2 Plateaux, Abidjan</li>
+                        <li>Lun – Ven, 09h00 – 17h00</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="admin-footer-bottom">
+                <p>&copy; {{ date('Y') }} BinB' group. Tous droits réservés.</p>
+                <a href="{{ route('home') }}#accueil" class="admin-footer-top">
+                    Haut de page
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                    </svg>
+                </a>
+            </div>
+        </footer>
+
     </div>
 </div>
 
@@ -61,10 +123,10 @@
     let last = null;
 
     async function poll() {
-        if (document.hidden) return; // onglet inactif : on ne sollicite pas le serveur
+        if (document.hidden) return;
         try {
             const r = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-            if (!r.ok) return; // session expirée : on s'arrête sans bruit
+            if (!r.ok) return;
             const d = await r.json();
             set('dot-notif', d.notifications);
             set('dot-msg', d.messages);

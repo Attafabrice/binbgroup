@@ -5,7 +5,7 @@
 @section('auth-subtitle', 'Choisissez un mot de passe d’au moins 8 caractères.')
 
 @section('content')
-    <form method="POST" action="{{ route('password.update') }}">
+    <form method="POST" action="{{ route('password.update') }}" onsubmit="this.querySelector('button').disabled = true;">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 
