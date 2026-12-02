@@ -79,7 +79,7 @@ class QuoteRequestController extends Controller
             'Nouvelle demande '.$qr->reference,
             $client->display_name.' · '.$service->name,
             route('admin.quote-requests.show', $qr)
-        ), ['super_admin', 'admin', 'commercial']);
+        ), ['super_admin', 'admin', 'commercial', 'secreataire']);
 
         return redirect()->route('client.requests.show', $qr)
             ->with('success', "Votre demande {$qr->reference} a bien été envoyée. Nous revenons vers vous rapidement.");

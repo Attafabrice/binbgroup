@@ -89,8 +89,9 @@
                 <div class="admin-footer-col">
                     <h3>Contact</h3>
                     <ul>
-                        <li><a href="mailto:contact@binbgroup.com">contact@binbgroup.com</a></li>
-                        <li>Cocody 2 Plateaux, Abidjan</li>
+                        <li><a href="mailto:contact@binbgroup.com">direction@binbgroup.com</a></li>
+                        <li>Abidjan-Gestoci, 26 BP 825 ABIDJAN 26</li>
+                        <li> <a href="tel:+2252722429980">+225 27 22 429 980</a></li>
                         <li>Lun – Ven, 09h00 – 17h00</li>
                     </ul>
                 </div>

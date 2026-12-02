@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Support\PermissionLabel;
 use Spatie\Permission\Models\Permission;
 
 class PermissionController extends Controller
@@ -12,7 +13,7 @@ class PermissionController extends Controller
     public function index(){
         // groupées par ressource : view_quote_request => "quote_request"
         $groups = Permission::orderBy('name')->get()
-            ->groupBy(fn ($p) => Str::after($p->name, '_'));
+            ->groupBy(fn ($p) => PermissionLabel::parse($p->name)['resource']);
 
         return view('admin.permissions.index', compact('groups'));
     }

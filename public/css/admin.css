@@ -597,7 +597,7 @@ tr.unread td {
     height: 48px;
     object-fit: contain;
     flex-shrink: 0;
-    mix-blend-mode: multiply; 
+    mix-blend-mode: screen; 
 }
 
 .admin-footer-brand .logo-text {

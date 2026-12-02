@@ -36,13 +36,13 @@
             <i class="fas fa-user-lock" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
             Compte de connexion
         </h3>
-        
+
         @if ($c->user)
             <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
-                @if ($c->user->is_active) 
-                    <span class="badge badge-success">Actif</span> 
-                @else 
-                    <span class="badge badge-danger">Suspendu</span> 
+                @if ($c->user->is_active)
+                    <span class="badge badge-success">Actif</span>
+                @else
+                    <span class="badge badge-danger">Suspendu</span>
                 @endif
                 <span style="font-weight: 500; color: var(--c-text);">{{ $c->user->email }}</span>
                 <span class="muted" style="font-size: 0.85rem;">
@@ -50,7 +50,7 @@
                     Dernière connexion : {{ $c->user->last_login_at?->format('d/m/Y H:i') ?? 'jamais' }}
                 </span>
             </div>
-            
+
             @can('manageAccount', $c)
             <div class="actions" style="gap: 0.75rem;">
                 <form method="POST" action="{{ route('admin.clients.toggle', $c) }}"
@@ -78,13 +78,13 @@
     {{-- Informations                              --}}
     {{-- ========================================== --}}
     <form method="POST" action="{{ route('admin.clients.update', $c) }}" class="card" style="margin-bottom: 1.5rem;">
-        @csrf 
+        @csrf
         @method('PUT')
         <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
             <i class="fas fa-address-card" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
             Informations
         </h3>
-        
+
         @cannot('update', $c) <fieldset disabled style="border:0; padding:0; margin:0;"> @endcannot
         <div class="grid-2">
             @if ($company)
@@ -128,22 +128,22 @@
             </div>
             @endif
         </div>
-        
+
         <div class="form-group">
             <label>Notes internes <span class="muted" style="font-weight: normal;">(jamais visibles par le client)</span></label>
             <textarea name="notes" rows="3">{{ old('notes', $c->notes) }}</textarea>
         </div>
-        
-        @can('update', $c) 
+
+        @can('update', $c)
             <button class="btn btn-primary" type="submit">
                 <i class="fas fa-save" style="margin-right: 0.35rem;"></i> Enregistrer
-            </button> 
+            </button>
         @endcan
         @cannot('update', $c) </fieldset> @endcannot
     </form>
 
     {{-- ========================================== --}}
-    {{-- Demandes et Devis                         --}}
+    {{-- Demandes et Devis (Devis protégé)         --}}
     {{-- ========================================== --}}
     <div class="grid-2" style="margin-bottom: 1.5rem;">
         {{-- Demandes --}}
@@ -159,13 +159,14 @@
                         <span class="muted" style="font-size: 0.85rem;">{{ $r->service?->name }}</span>
                         <x-status-badge :status="$r->status" />
                     </div>
-                @empty 
-                    <p class="muted" style="margin: 0;">Aucune demande.</p> 
+                @empty
+                    <p class="muted" style="margin: 0;">Aucune demande.</p>
                 @endforelse
             </div>
         </div>
 
-        {{-- Devis --}}
+        {{-- Devis (protégé par view_quote) --}}
+        @can('view_quote')
         <div class="card" style="margin: 0;">
             <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
                 <i class="fas fa-file-invoice-dollar" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -178,11 +179,12 @@
                         <span style="font-weight: 500;">{{ \App\Models\Quote::money($q->total) }}</span>
                         <x-status-badge :status="$q->status" />
                     </div>
-                @empty 
-                    <p class="muted" style="margin: 0;">Aucun devis.</p> 
+                @empty
+                    <p class="muted" style="margin: 0;">Aucun devis.</p>
                 @endforelse
             </div>
         </div>
+        @endcan
     </div>
 
     {{-- ========================================== --}}
@@ -205,8 +207,8 @@
                         <x-status-badge :status="$p->status" />
                     </div>
                 </div>
-            @empty 
-                <p class="muted" style="margin: 0;">Aucun projet.</p> 
+            @empty
+                <p class="muted" style="margin: 0;">Aucun projet.</p>
             @endforelse
         </div>
     </div>
@@ -221,7 +223,7 @@
             Zone sensible
         </h3>
         <form method="POST" action="{{ route('admin.clients.destroy', $c) }}" onsubmit="return confirm('Supprimer définitivement ce client ?')" style="margin: 0;">
-            @csrf 
+            @csrf
             @method('DELETE')
             <button class="btn btn-danger" type="submit">
                 <i class="fas fa-trash-alt" style="margin-right: 0.35rem;"></i> Supprimer le client

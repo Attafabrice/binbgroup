@@ -27,7 +27,7 @@ class ProjectController extends Controller
 
     public function show(Project $project){
         $this->authorize('view', $project);
-        $project->load(['client', 'service', 'manager', 'quote.items', 'steps']);
+        $project->load(['client', 'service', 'manager', 'steps']);
 
         return view('admin.projects.show', [
             'p'         => $project,

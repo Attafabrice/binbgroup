@@ -32,18 +32,21 @@
             <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--c-text);">
                 Permissions
             </h3>
-            
+
             @forelse ($groups as $resource => $perms)
                 <fieldset class="perm-group" style="background: #f8fafc; border: 1px solid var(--c-border); padding: 1.25rem; border-radius: var(--radius); margin-bottom: 1rem;">
                     <legend style="font-weight: 600; color: var(--c-primary); font-size: 0.95rem; padding: 0 0.5rem; text-transform: capitalize;">
-                        {{ $resource }}
+                        {{ \App\Support\PermissionLabel::resource($resource) }}
                     </legend>
                     <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem;">
                         @foreach ($perms as $p)
                             <label class="check" style="margin-bottom: 0; background: #fff; padding: 0.5rem 0.75rem; border-radius: var(--radius); border: 1px solid var(--c-border); cursor: pointer; transition: border-color 0.15s;" onmouseover="this.style.borderColor='var(--c-primary)'" onmouseout="this.style.borderColor='var(--c-border)'">
                                 <input type="checkbox" name="permissions[]" value="{{ $p->name }}"
                                     @checked(in_array($p->name, old('permissions', $granted)))>
-                                <span style="font-size: 0.9rem;">{{ $p->name }}</span>
+                                <span style="font-size: 0.9rem;">
+                                    {{ \App\Support\PermissionLabel::action($p->name) }}
+                                    <small class="muted">({{ $p->name }})</small>
+                                </span>
                             </label>
                         @endforeach
                     </div>

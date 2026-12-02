@@ -30,7 +30,7 @@ class QuoteService
             $q->update(['status' => QuoteStatus::Envoye, 'sent_at' => now()]);
             $q->quoteRequest?->update(['status' => QuoteRequestStatus::DevisEnvoye]);
         });
-        
+
         try {
             $this->pdf->store($q->refresh());
         } catch (Throwable $e) {
@@ -75,7 +75,7 @@ class QuoteService
             'Devis accepté '.$quote->reference,
             ($quote->client?->display_name).' · projet '.$project->reference.' créé'.($by ? ' (enregistré par '.$by->name.')' : ''),
             route('admin.projects.show', $project)
-        ), ['super_admin', 'admin', 'commercial', 'chef_projet']);
+        ), ['super_admin', 'admin', 'chef_projet']);
 
         return $project;
     }
@@ -94,6 +94,6 @@ class QuoteService
             'Devis refusé '.$quote->reference,
             ($quote->client?->display_name).($reason ? ' : '.$reason : ''),
             route('admin.quotes.show', $quote)
-        ), ['super_admin', 'admin', 'commercial']);
+        ), ['super_admin', 'admin']);
     }
 }

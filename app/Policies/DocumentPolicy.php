@@ -2,9 +2,8 @@
 
 namespace App\Policies;
 
+use App\Enums\DocumentType;
 use App\Models\Document;
-use App\Models\Intervention;
-use App\Models\Project;
 use App\Models\User;
 
 class DocumentPolicy
@@ -13,7 +12,7 @@ class DocumentPolicy
         return $user->is_active && $user->hasRole('super_admin') ? true : null;
     }
 
-    /** Rôles staff qui voient tous les documents. */
+    /** Rôles staff autorisés à créer/modifier des documents (create/update). */
     private const FULL_ACCESS_ROLES = ['admin', 'chef_projet'];
 
     private function clientId(User $user): ?int{
@@ -22,9 +21,7 @@ class DocumentPolicy
 
     public function viewAny(User $user): bool{
         return $user->is_active
-            && ($user->isStaff()
-                ? $user->hasAnyRole([...self::FULL_ACCESS_ROLES, 'technicien'])
-                : true); // client : la liste est filtrée sur ses documents dans la requête
+            && ($user->isStaff() ? $user->can('view_document') : true);
     }
 
     public function view(User $user, Document $document): bool{
@@ -32,19 +29,16 @@ class DocumentPolicy
             return false;
         }
 
-        // Client : uniquement ses documents publiés
-        if (! $user->isStaff()) {
+        if (! $user->isStaff()) { // client : ses documents publiés uniquement
             return $document->is_visible_to_client
                 && $this->clientId($user) === $document->client_id;
         }
 
-        if ($user->hasAnyRole(self::FULL_ACCESS_ROLES)) {
-            return true;
+        // Devis : permission dédiée, distincte de l'accès document générique
+        if ($document->type === DocumentType::Devis) {
+            return $user->can('view_quote');
         }
-
-        // Technicien : jamais les devis ni les demandes, seulement projets et interventions
-        return $user->hasRole('technicien')
-            && in_array($document->documentable_type, [Project::class, Intervention::class], true);
+        return $user->can('download_document');
     }
 
     public function download(User $user, Document $document): bool{

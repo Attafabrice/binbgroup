@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
+use \App\Support\PermissionLabel;
 use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
@@ -61,7 +62,8 @@ class RoleController extends Controller
         return back()->with('success', 'Rôle supprimé.');
     }
 
-    private function groups(){
-        return Permission::orderBy('name')->get()->groupBy(fn ($p) => Str::after($p->name, '_'));
+   private function groups(){
+        return Permission::orderBy('name')->get()
+        ->groupBy(fn ($p) => PermissionLabel::parse($p->name)['resource']);
     }
 }

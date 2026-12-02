@@ -24,7 +24,7 @@ class ContactController extends Controller
             'Nouveau message de '.$m->name,
             ($m->service ? $m->service.' · ' : '').str($m->message)->limit(80),
             route('admin.contact-messages.show', $m)
-        ), ['super_admin', 'admin', 'commercial']);
+        ), ['super_admin', 'admin', 'commercial', 'secretaire']);
 
         $ok = 'Merci, votre message a bien été envoyé. Nous vous répondrons rapidement.';
 

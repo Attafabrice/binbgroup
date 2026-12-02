@@ -21,16 +21,14 @@
                 <p class="muted" style="margin: 0; font-size: 0.9rem;">
                     <i class="fas fa-concierge-bell" style="margin-right: 0.35rem;"></i>
                     {{ $p->service?->name }}
-                    @if ($p->quote)
-                        · <a href="{{ route('admin.quotes.show', $p->quote) }}" style="color: var(--c-primary); text-decoration: none;">Devis {{ $p->quote->reference }}</a> ({{ \App\Models\Quote::money($p->quote->total) }} TTC)
-                    @endif
+                    @if ($p->quote) @can('view_quote') · devis <a href="{{ route('admin.quotes.show', $p->quote) }}">{{ $p->quote->reference }}</a> ({{ \App\Models\Quote::money($p->quote->total) }} TTC) @endcan @endif
                 </p>
             </div>
             <a class="btn btn-ghost" href="{{ route('admin.projects.index') }}">
                 <i class="fas fa-arrow-left" style="margin-right: 0.35rem;"></i> Retour
             </a>
         </div>
-        
+
         <div style="margin-top: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <span class="muted" style="font-weight: 500;">Avancement du projet</span>
@@ -50,10 +48,10 @@
             <i class="fas fa-info-circle" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
             Informations
         </h3>
-        
+
         @can('update', $p)
             <form method="POST" action="{{ route('admin.projects.update', $p) }}">
-                @csrf 
+                @csrf
                 @method('PUT')
                 <div class="grid-2">
                     <div class="form-group">
@@ -121,7 +119,7 @@
                 Étapes
             </h3>
         </div>
-        
+
         <div style="overflow-x: auto;">
             <table class="table" style="margin: 0;">
                 <thead>
@@ -154,7 +152,7 @@
                                     <td style="padding: 1rem; text-align: right;" class="muted">Terminée le {{ $s->completed_at?->format('d/m/Y') }}</td>
                                 @else
                                     <form method="POST" action="{{ route('admin.projects.steps.update', [$p, $s]) }}" id="step-{{ $s->id }}">
-                                        @csrf 
+                                        @csrf
                                         @method('PUT')
                                     </form>
                                     <td style="padding: 1rem;">
@@ -174,7 +172,7 @@
                                         <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                             <button class="btn btn-ghost" form="step-{{ $s->id }}" style="font-size: 0.85rem;">OK</button>
                                             <form method="POST" action="{{ route('admin.projects.steps.destroy', [$p, $s]) }}" onsubmit="return confirm('Supprimer cette étape ?')" style="margin: 0;">
-                                                @csrf 
+                                                @csrf
                                                 @method('DELETE')
                                                 <button class="btn btn-ghost" style="font-size: 0.85rem; color: var(--c-danger); border-color: var(--c-danger);">×</button>
                                             </form>
@@ -204,7 +202,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         <div style="padding: 1.25rem; background: #f8fafc; border-top: 1px solid var(--c-border);">
             <p class="muted" style="margin-bottom: 1rem; font-size: 0.9rem;">
                 Total des poids : <strong style="color: var(--c-text);">{{ $p->steps->sum('weight') }}</strong> <span style="opacity: 0.7;">(idéalement 100)</span>
@@ -219,8 +217,8 @@
                         <i class="fas fa-plus" style="margin-right: 0.35rem;"></i> Ajouter
                     </button>
                 </form>
-                @foreach (['name', 'weight'] as $f) 
-                    @error($f) <p class="error" style="margin-top: 0.5rem;">{{ $message }}</p> @enderror 
+                @foreach (['name', 'weight'] as $f)
+                    @error($f) <p class="error" style="margin-top: 0.5rem;">{{ $message }}</p> @enderror
                 @endforeach
             @endcan
         </div>
@@ -249,8 +247,8 @@
                         <label>Étape liée (facultatif)</label>
                         <select name="project_step_id" style="background: #fff;">
                             <option value="">— aucune —</option>
-                            @foreach ($p->steps as $s) 
-                                <option value="{{ $s->id }}">{{ $s->name }}</option> 
+                            @foreach ($p->steps as $s)
+                                <option value="{{ $s->id }}">{{ $s->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -260,7 +258,7 @@
                     <textarea name="content" rows="3" style="background: #fff;">{{ old('content') }}</textarea>
                 </div>
                 <label class="check">
-                    <input type="checkbox" name="is_visible_to_client" value="1" checked> 
+                    <input type="checkbox" name="is_visible_to_client" value="1" checked>
                     Visible par le client
                 </label>
                 <button class="btn btn-primary" type="submit" style="margin-top: 0.5rem;">
@@ -276,14 +274,14 @@
                         <strong style="font-size: 1.05rem; color: var(--c-text);">{{ $u->title }}</strong>
                         <span class="muted" style="font-size: 0.85rem; text-align: right;">
                             {{ $u->created_at->format('d/m/Y H:i') }} · {{ $u->author?->name }}<br>
-                            @if ($u->step) 
-                                <span class="badge badge-gray" style="font-size: 0.75rem; margin-top: 0.25rem;">{{ $u->step->name }}</span> 
+                            @if ($u->step)
+                                <span class="badge badge-gray" style="font-size: 0.75rem; margin-top: 0.25rem;">{{ $u->step->name }}</span>
                             @endif
                             · <span style="color: {{ $u->is_visible_to_client ? 'var(--c-success)' : 'var(--c-muted)' }}; font-weight: 600;">{{ $u->is_visible_to_client ? 'Visible client' : 'Interne' }}</span>
                         </span>
                     </div>
-                    @if ($u->content) 
-                        <p style="margin-bottom: 1rem; color: var(--c-text); line-height: 1.6;">{{ $u->content }}</p> 
+                    @if ($u->content)
+                        <p style="margin-bottom: 1rem; color: var(--c-text); line-height: 1.6;">{{ $u->content }}</p>
                     @endif
 
                     @can('publishUpdate', $p)
@@ -291,7 +289,7 @@
                             <summary style="font-size: 0.85rem;">Modifier</summary>
                             <div style="background: var(--c-bg); padding: 1rem; border-radius: var(--radius); margin-top: 0.5rem;">
                                 <form method="POST" action="{{ route('admin.projects.journal.update', [$p, $u]) }}">
-                                    @csrf 
+                                    @csrf
                                     @method('PUT')
                                     <div class="form-group">
                                         <input type="text" name="title" value="{{ $u->title }}" required style="background: #fff;">
@@ -299,8 +297,8 @@
                                     <div class="form-group">
                                         <select name="project_step_id" style="background: #fff;">
                                             <option value="">— aucune étape —</option>
-                                            @foreach ($p->steps as $s) 
-                                                <option value="{{ $s->id }}" @selected($u->project_step_id === $s->id)>{{ $s->name }}</option> 
+                                            @foreach ($p->steps as $s)
+                                                <option value="{{ $s->id }}" @selected($u->project_step_id === $s->id)>{{ $s->name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -308,13 +306,13 @@
                                         <textarea name="content" rows="3" style="background: #fff;">{{ $u->content }}</textarea>
                                     </div>
                                     <label class="check">
-                                        <input type="checkbox" name="is_visible_to_client" value="1" @checked($u->is_visible_to_client)> 
+                                        <input type="checkbox" name="is_visible_to_client" value="1" @checked($u->is_visible_to_client)>
                                         Visible par le client
                                     </label>
                                     <button class="btn btn-primary" type="submit" style="font-size: 0.85rem;">Enregistrer</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.projects.journal.destroy', [$p, $u]) }}" onsubmit="return confirm('Supprimer cette actualité ?')" style="margin-top: 0.5rem;">
-                                    @csrf 
+                                    @csrf
                                     @method('DELETE')
                                     <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; color: var(--c-danger); border-color: var(--c-danger);">Supprimer</button>
                                 </form>
@@ -356,12 +354,12 @@
                 <div class="inline-form">
                     <select name="project_step_id" style="background: #fff;">
                         <option value="">— aucune étape —</option>
-                        @foreach ($p->steps as $s) 
-                            <option value="{{ $s->id }}">{{ $s->name }}</option> 
+                        @foreach ($p->steps as $s)
+                            <option value="{{ $s->id }}">{{ $s->name }}</option>
                         @endforeach
                     </select>
                     <label class="check" style="margin: 0;">
-                        <input type="checkbox" name="is_visible_to_client" value="1" checked> 
+                        <input type="checkbox" name="is_visible_to_client" value="1" checked>
                         Visible par le client
                     </label>
                     <button class="btn btn-primary" type="submit">
@@ -388,23 +386,23 @@
                             <summary style="font-size: 0.85rem;">Modifier</summary>
                             <div style="background: var(--c-bg); padding: 0.75rem; border-radius: var(--radius); margin-top: 0.5rem;">
                                 <form method="POST" action="{{ route('admin.projects.photos.update', [$p, $ph]) }}">
-                                    @csrf 
+                                    @csrf
                                     @method('PUT')
                                     <input type="text" name="caption" value="{{ $ph->caption }}" placeholder="Légende" style="background: #fff; margin-bottom: 0.5rem;">
                                     <select name="project_step_id" style="background: #fff; margin-bottom: 0.5rem;">
                                         <option value="">— aucune étape —</option>
-                                        @foreach ($p->steps as $s) 
-                                            <option value="{{ $s->id }}" @selected($ph->project_step_id === $s->id)>{{ $s->name }}</option> 
+                                        @foreach ($p->steps as $s)
+                                            <option value="{{ $s->id }}" @selected($ph->project_step_id === $s->id)>{{ $s->name }}</option>
                                         @endforeach
                                     </select>
                                     <label class="check" style="margin-bottom: 0.5rem;">
-                                        <input type="checkbox" name="is_visible_to_client" value="1" @checked($ph->is_visible_to_client)> 
+                                        <input type="checkbox" name="is_visible_to_client" value="1" @checked($ph->is_visible_to_client)>
                                         Visible client
                                     </label>
                                     <button class="btn btn-primary" type="submit" style="font-size: 0.85rem; width: 100%;">OK</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.projects.photos.destroy', [$p, $ph]) }}" onsubmit="return confirm('Supprimer cette photo ?')" style="margin-top: 0.5rem;">
-                                    @csrf 
+                                    @csrf
                                     @method('DELETE')
                                     <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; width: 100%; color: var(--c-danger); border-color: var(--c-danger);">Supprimer</button>
                                 </form>

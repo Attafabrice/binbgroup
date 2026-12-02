@@ -55,10 +55,10 @@
                 <i class="fas fa-phone-alt" style="margin-right: 0.35rem;"></i>
                 <a href="tel:{{ $r->phone }}" style="color: inherit; text-decoration: none;">{{ $r->phone }}</a>
             </p>
-            
+
             <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--c-border);">
                 <p class="muted" style="margin: 0; font-size: 0.85rem;">
-                    Assignée à : 
+                    Assignée à :
                     @if($r->assignee)
                         <strong style="color: var(--c-text);">{{ $r->assignee->name }}</strong>
                     @else
@@ -82,7 +82,7 @@
             @empty
                 <p class="muted" style="margin: 0;">Aucun détail.</p>
             @endforelse
-            
+
             @if ($r->message)
                 <div style="margin-top: 1rem; background: var(--c-bg); padding: 1rem; border-radius: var(--radius);">
                     <p class="muted" style="margin: 0 0 0.5rem; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Précisions</p>
@@ -130,24 +130,26 @@
     @endif
 
     {{-- ========================================== --}}
-    {{-- Devis liés                                --}}
+    {{-- Devis liés (protégé par view_quote)       --}}
     {{-- ========================================== --}}
-    @if ($r->quotes->isNotEmpty())
-    <div class="card" style="margin-bottom: 1.5rem;">
-        <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
-            <i class="fas fa-file-invoice-dollar" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
-            Devis liés
-        </h3>
-        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            @foreach ($r->quotes as $q)
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--c-bg); border-radius: var(--radius);">
-                    <span style="font-weight: 600; color: var(--c-text);">{{ $q->reference }}</span>
-                    <x-status-badge :status="$q->status" />
-                </div>
-            @endforeach
+    @can('view_quote')
+        @if ($r->quotes->isNotEmpty())
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
+                <i class="fas fa-file-invoice-dollar" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
+                Devis liés
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                @foreach ($r->quotes as $q)
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--c-bg); border-radius: var(--radius);">
+                        <span style="font-weight: 600; color: var(--c-text);">{{ $q->reference }}</span>
+                        <x-status-badge :status="$q->status" />
+                    </div>
+                @endforeach
+            </div>
         </div>
-    </div>
-    @endif
+        @endif
+    @endcan
 
     {{-- ========================================== --}}
     {{-- Actions (si demande en cours)             --}}
