@@ -11,15 +11,12 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Spatie\Activitylog\Models\Concerns\LogsActivity;
-use Spatie\Activitylog\Support\LogOptions;
 
 class Document extends Model
 {
     use SoftDeletes;
 
     protected $guarded = [];
-
     protected $casts = [
         'origin'               => DocumentOrigin::class,
         'type'                 => DocumentType::class,
@@ -50,13 +47,27 @@ class Document extends Model
         return Storage::disk($this->disk)->download($this->file_path, $this->original_name);
     }
 
-    public function documentable(): MorphTo { 
-        return $this->morphTo(); 
+    /**
+     * Libellé lisible de l'origine : « Projet P-… », « Devis D-… », « Demande QR-… ».
+     */
+    public function getSourceLabelAttribute(): string{
+        return match (true) {
+            $this->documentable instanceof Project      => 'Projet '.$this->documentable->reference,
+            $this->documentable instanceof Quote        => 'Devis '.$this->documentable->reference,
+            $this->documentable instanceof QuoteRequest => 'Demande '.$this->documentable->reference,
+            default                                     => '—',
+        };
     }
-    public function client(): BelongsTo { 
-        return $this->belongsTo(Client::class); 
+
+    public function documentable(): MorphTo{
+        return $this->morphTo();
     }
-    public function uploader(): BelongsTo { 
-        return $this->belongsTo(User::class, 'uploaded_by'); 
+
+    public function client(): BelongsTo{
+        return $this->belongsTo(Client::class);
+    }
+
+    public function uploader(): BelongsTo{
+        return $this->belongsTo(User::class, 'uploaded_by');
     }
 }

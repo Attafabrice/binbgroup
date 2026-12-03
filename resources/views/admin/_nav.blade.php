@@ -13,6 +13,9 @@
 @can('view_service')
     <a href="{{ route('admin.services.index') }}" @class(['active' => request()->routeIs('admin.services.*')])>Services</a>
 @endcan
+@can('view_document')
+    <a href="{{ route('admin.documents.index') }}" @class(['active' => request()->routeIs('admin.documents.*')])>Documents</a>
+@endcan
 @can('view_contact_message')
     @php $newMsgs = \App\Models\ContactMessage::whereNull('read_at')->count(); @endphp
     <a href="{{ route('admin.contact-messages.index') }}" @class(['active' => request()->routeIs('admin.contact-messages.*')])>

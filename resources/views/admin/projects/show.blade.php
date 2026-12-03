@@ -416,5 +416,102 @@
         </div>
     </div>
 
+    {{-- ========================================================= --}}
+    {{-- Documents                                 --}}
+    {{-- ========================================================= --}}
+    @can('viewAny', App\Models\Document::class)
+    <div class="card" style="margin-top: 1rem;">
+        <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
+            <i class="fas fa-folder-open" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
+            Documents
+        </h3>
+
+        @can('create', App\Models\Document::class)
+        <form method="POST" action="{{ route('admin.projects.documents.store', $p) }}" enctype="multipart/form-data" style="margin-bottom: 1rem; background: #f8fafc; padding: 1.25rem; border-radius: var(--radius); border: 1px solid var(--c-border);">
+            @csrf
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Titre</label>
+                    <input type="text" name="title" value="{{ old('title') }}" required style="background: #fff;">
+                    @error('title') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select name="type" required style="background: #fff;">
+                        @foreach (\App\Enums\DocumentType::cases() as $t)
+                            @continue($t === \App\Enums\DocumentType::Devis)
+                            <option value="{{ $t->value }}" @selected(old('type') === $t->value)>{{ $t->getLabel() }}</option>
+                        @endforeach
+                    </select>
+                    @error('type') <p class="error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Fichier (PDF, image, Word, Excel, 20 Mo max)</label>
+                <input type="file" name="file" required style="background: #fff;">
+                @error('file') <p class="error">{{ $message }}</p> @enderror
+            </div>
+            <label class="check">
+                <input type="checkbox" name="is_visible_to_client" value="1">
+                Visible par le client
+            </label>
+            <button class="btn btn-primary" type="submit">
+                <i class="fas fa-upload" style="margin-right: 0.35rem;"></i> Téléverser
+            </button>
+        </form>
+        @endcan
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            @forelse ($p->documents as $d)
+            <div class="entry" style="border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.75rem 1rem; background: #fff;">
+                <div class="actions" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <span>
+                        <a href="{{ route('files.document', $d) }}" target="_blank" style="color: var(--c-text); text-decoration: none;">
+                            <i class="fas fa-file-alt" style="color: var(--c-primary); margin-right: 0.35rem;"></i>
+                            <strong>{{ $d->title }}</strong>
+                        </a>
+                        <span class="muted" style="font-size: 0.85rem;">
+                            · {{ $d->type->getLabel() }} · {{ $d->original_name }} · {{ number_format($d->size / 1024, 0, ',', ' ') }} Ko
+                        </span>
+                    </span>
+                    <span class="badge {{ $d->is_visible_to_client ? 'badge-success' : 'badge-gray' }}">
+                        {{ $d->is_visible_to_client ? 'Visible client' : 'Interne' }}
+                    </span>
+                </div>
+                @can('update', $d) @if ($d->type !== \App\Enums\DocumentType::Devis)
+                <details style="margin-top: 0.5rem;">
+                    <summary style="font-size: 0.85rem; cursor: pointer;">Modifier</summary>
+                    <div style="background: var(--c-bg); padding: 0.75rem; border-radius: var(--radius); margin-top: 0.5rem;">
+                        <form method="POST" action="{{ route('admin.documents.update', $d) }}">
+                            @csrf @method('PUT')
+                            <input type="text" name="title" value="{{ $d->title }}" required style="background: #fff; margin-bottom: 0.5rem; width: 100%;">
+                            <select name="type" style="background: #fff; margin-bottom: 0.5rem; width: 100%;">
+                                @foreach (\App\Enums\DocumentType::cases() as $t)
+                                    @continue($t === \App\Enums\DocumentType::Devis)
+                                    <option value="{{ $t->value }}" @selected($d->type === $t)>{{ $t->getLabel() }}</option>
+                                @endforeach
+                            </select>
+                            <label class="check" style="margin-bottom: 0.5rem;">
+                                <input type="checkbox" name="is_visible_to_client" value="1" @checked($d->is_visible_to_client)>
+                                Visible par le client
+                            </label>
+                            <button class="btn btn-primary" type="submit" style="font-size: 0.85rem; width: 100%;">Enregistrer</button>
+                        </form>
+                        @can('delete', $d)
+                        <form method="POST" action="{{ route('admin.documents.destroy', $d) }}" onsubmit="return confirm('Supprimer ce document ?')" style="margin-top: 0.5rem;">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; width: 100%; color: var(--c-danger); border-color: var(--c-danger);">Supprimer</button>
+                        </form>
+                        @endcan
+                    </div>
+                </details>
+                @endif @endcan
+            </div>
+            @empty
+                <p class="muted" style="margin: 0;">Aucun document.</p>
+            @endforelse
+        </div>
+    </div>
+    @endcan
 </div>
 @endsection

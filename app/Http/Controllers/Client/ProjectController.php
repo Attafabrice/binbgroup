@@ -22,11 +22,12 @@ class ProjectController extends Controller
         abort_unless($project->client_id === $this->clientId(), 404);
 
         // uniquement ce que l'équipe a marqué « visible client »
-        $project->load([
+       $project->load([
             'service',
             'visibleSteps',
             'visiblePhotos',
             'visibleUpdates.step',
+            'visibleDocuments',
             'quote.items',
             'quote.quoteRequest.visibleDocuments',
         ]);

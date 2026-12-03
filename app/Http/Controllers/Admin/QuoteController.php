@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\QuoteStatus;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\{AcceptOfflineRequest, StoreQuoteItemRequest, UpdateQuoteRequest};
-use App\Models\{Quote, QuoteItem};
-use App\Services\QuoteService;
-use Illuminate\Http\Request;
 use DomainException;
+use App\Enums\QuoteStatus;
 use App\Services\QuotePdf;
+use Illuminate\Http\Request;
+use App\Services\QuoteService;
+use App\Models\{Quote, QuoteItem};
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\Admin\{AcceptOfflineRequest, StoreQuoteItemRequest, UpdateQuoteRequest};
 
 class QuoteController extends Controller
 {
@@ -95,5 +96,12 @@ class QuoteController extends Controller
     public function pdf(Quote $quote, \App\Services\QuotePdf $pdf){
         $this->authorize('view', $quote);
         return $pdf->download($quote);
+    }
+
+    public function proof(Quote $quote){
+
+        $this->authorize('view', $quote);
+        abort_unless($quote->acceptance_proof && Storage::disk('local')->exists($quote->acceptance_proof), 404);
+        return Storage::disk('local')->download($quote->acceptance_proof, 'justificatif-'.$quote->reference.'.'.pathinfo($quote->acceptance_proof, PATHINFO_EXTENSION));
     }
 }

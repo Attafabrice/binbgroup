@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProjectJournalController;
 use App\Http\Controllers\Admin\ProjectPhotoController;
+use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\{RoleController, PermissionController, UserRoleController};
 use App\Http\Controllers\Admin\{NotificationController, ContactMessageController as AdminContactController};
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\{UserController as AdminUserController, TeamContr
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Client\{DashboardController, QuoteRequestController as ClientQuoteRequestController};
 use App\Http\Controllers\Client\{QuoteController as ClientQuoteController, ProjectController as ClientProjectController};
+use App\Http\Controllers\Client\DocumentController as ClientDocumentController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Models\Service;
 use Illuminate\Support\Facades\Route;
@@ -58,7 +60,8 @@ Route::middleware('auth')->prefix('fichiers')->group(function () {
 Route::middleware(['auth', 'staff'])->prefix('gestion')->name('admin.')->group(function () {
     
     Route::view('/', 'admin.dashboard')->name('dashboard');
-    //Roles et permissions
+
+    //ROLES ET PERMISSIONS PAR LE SUPER ADMIN
     Route::middleware('role:super_admin')->group(function () {
         Route::resource('roles', RoleController::class)->except('show');
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
@@ -156,6 +159,13 @@ Route::middleware(['auth', 'staff'])->prefix('gestion')->name('admin.')->group(f
     Route::get('utilisateurs', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('utilisateurs/{user}/statut', [AdminUserController::class, 'toggle'])->name('users.toggle');
     Route::post('utilisateurs/{user}/reinitialiser', [AdminUserController::class, 'sendReset'])->middleware('throttle:10,1')->name('users.reset');
+
+    //DOCUMENTS
+    Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::post('projets/{project}/documents', [DocumentController::class, 'store'])->middleware('throttle:20,1')->name('projects.documents.store');
+    Route::put('documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    Route::get('devis/{quote}/justificatif', [QuoteController::class, 'proof'])->name('quotes.proof');
 });
 
 
@@ -191,5 +201,8 @@ Route::middleware(['auth', 'client'])->prefix('mon-espace')->name('client.')->gr
 
     Route::get('projets', [ClientProjectController::class, 'index'])->name('projects.index');
     Route::get('projets/{project}', [ClientProjectController::class, 'show'])->name('projects.show');
+
+    //DOCUMENTS
+    Route::get('documents', [ClientDocumentController::class, 'index'])->name('documents.index');
         
 });

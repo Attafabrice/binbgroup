@@ -15,7 +15,7 @@
 
         .head {
             width: 100%;
-            margin-bottom: 22px;
+            margin-bottom: 14px;
         }
 
         .head td {
@@ -23,13 +23,33 @@
         }
 
         .logo {
-            height: 54px;
+            height: 60px;
+            width: 60px;
         }
 
-        h1 {
-            font-size: 20px;
-            margin: 0 0 4px;
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
             color: #0b5a9e;
+            margin-bottom: 3px;
+        }
+
+        .doc-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0b5a9e;
+            letter-spacing: 2px;
+        }
+
+        .doc-ref {
+            font-size: 13px;
+            font-weight: bold;
+            margin: 2px 0 4px;
+        }
+
+        .rule {
+            border-top: 3px solid #0b5a9e;
+            margin: 0 0 18px;
         }
 
         .muted {
@@ -107,59 +127,68 @@
 </head>
 <body>
 
-    @if ($draft) 
-        <div class="draft">BROUILLON</div> 
+    @if ($draft)
+        <div class="draft">BROUILLON</div>
     @endif
 
-    <!-- En-tête -->
+    {{-- En-tête --}}
     <table class="head">
         <tr>
-            <td>
-                @if ($logo) 
-                    <img class="logo" src="{{ $logo }}"> 
-                @endif
-                <h1>{{ $company['name'] }}</h1>
-                <div class="muted">
-                    {{ $company['address'] }}<br>
-                    {{ $company['phone'] }} · {{ $company['email'] }}
-                    @if ($company['rccm'])
-                        <br>RCCM : {{ $company['rccm'] }}
-                    @endif
-                    @if ($company['ncc']) 
-                        · NCC : {{ $company['ncc'] }}
-                    @endif
-                </div>
+            <td style="width:62%">
+                <table style="border-collapse:collapse">
+                    <tr>
+                        @if ($logo)
+                            <td style="padding:0 12px 0 0; vertical-align:middle">
+                                <img class="logo" src="{{ $logo }}">
+                            </td>
+                        @endif
+                        <td style="padding:0; vertical-align:middle">
+                            <div class="company-name">{{ $company['name'] }}</div>
+                            <div class="muted" style="line-height:1.5">
+                                {{ $company['address'] }}<br>
+                                {{ $company['phone'] }} · {{ $company['email'] }}
+                                @if ($company['rccm'] || $company['ncc'])
+                                    <br>
+                                    @if ($company['rccm']) RCCM : {{ $company['rccm'] }} @endif
+                                    @if ($company['rccm'] && $company['ncc']) · @endif
+                                    @if ($company['ncc']) NCC : {{ $company['ncc'] }} @endif
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                </table>
             </td>
-            <td class="r">
-                <h1>DEVIS</h1>
-                <strong>{{ $q->reference }}</strong><br>
-                <span class="muted">Émis le {{ ($q->sent_at ?? now())->format('d/m/Y') }}</span><br>
-                <span class="muted">Valable jusqu'au {{ $q->valid_until?->format('d/m/Y') }}</span>
+            <td class="r" style="width:38%">
+                <div class="doc-title">DEVIS</div>
+                <div class="doc-ref">{{ $q->reference }}</div>
+                <div class="muted">Émis le {{ ($q->sent_at ?? now())->format('d/m/Y') }}</div>
+                <div class="muted">Valable jusqu'au {{ $q->valid_until?->format('d/m/Y') }}</div>
             </td>
         </tr>
     </table>
+    <div class="rule"></div>
 
     <!-- Informations Client -->
     <div class="box">
         <strong>Client</strong><br>
         {{ $q->client?->display_name }}<br>
-        @if ($q->client?->address) 
-            {{ $q->client->address }}{{ $q->client->city ? ', '.$q->client->city : '' }}<br> 
+        @if ($q->client?->address)
+            {{ $q->client->address }}{{ $q->client->city ? ', '.$q->client->city : '' }}<br>
         @endif
         {{ $q->client?->phone }} · {{ $q->client?->email }}
         @if ($q->client?->rccm)
             <br>RCCM : {{ $q->client->rccm }}
         @endif
-        @if ($q->client?->ncc) 
-            · NCC : {{ $q->client->ncc }} 
+        @if ($q->client?->ncc)
+            · NCC : {{ $q->client->ncc }}
         @endif
     </div>
 
     <!-- Objet -->
     <p style="margin: 16px 0 0;">
         <strong>Objet :</strong> {{ $q->title }}
-        @if ($q->service) 
-            <span class="muted">({{ $q->service->name }})</span> 
+        @if ($q->service)
+            <span class="muted">({{ $q->service->name }})</span>
         @endif
     </p>
 
@@ -198,11 +227,11 @@
     </table>
 
     <!-- Notes -->
-    @if ($q->notes) 
+    @if ($q->notes)
         <p style="margin-top: 16px;">
             <strong>Notes :</strong><br>
             {{ $q->notes }}
-        </p> 
+        </p>
     @endif
 
     <!-- Signatures -->
@@ -223,6 +252,5 @@
     <div class="foot">
         {{ $company['quote_terms'] }}
     </div>
-
 </body>
 </html>

@@ -129,4 +129,10 @@ class Project extends Model
             ->latest();
     }
 
+    public function visibleDocuments(): MorphMany{
+        return $this->morphMany(Document::class, 'documentable')
+            ->where('is_visible_to_client', true)
+            ->latest();
+    }
+
 }

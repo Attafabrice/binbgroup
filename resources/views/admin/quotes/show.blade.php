@@ -31,7 +31,7 @@
                     @endif
                 </p>
             </div>
-            
+
             <div class="actions" style="gap: 0.75rem;">
                 <a class="btn btn-primary" href="{{ route('admin.quotes.pdf', $q) }}" target="_blank">
                     <i class="fas fa-file-pdf" style="margin-right: 0.35rem;"></i> {{ $draft ? 'Aperçu PDF' : 'Télécharger le PDF' }}
@@ -51,11 +51,11 @@
             <i class="fas fa-info-circle" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
             Informations
         </h3>
-        
+
         @if ($draft)
             @can('update', $q)
             <form method="POST" action="{{ route('admin.quotes.update', $q) }}">
-                @csrf 
+                @csrf
                 @method('PUT')
                 <div class="grid-2">
                     <div class="form-group">
@@ -88,12 +88,12 @@
                 <p style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 600; color: var(--c-text);">{{ $q->title }}</p>
                 <p class="muted" style="margin: 0 0 0.75rem; font-size: 0.9rem;">
                     <i class="far fa-calendar-alt" style="margin-right: 0.35rem;"></i>
-                    Valable jusqu'au {{ $q->valid_until?->format('d/m/Y') }} · 
+                    Valable jusqu'au {{ $q->valid_until?->format('d/m/Y') }} ·
                     <i class="fas fa-paper-plane" style="margin-left: 0.5rem; margin-right: 0.35rem;"></i>
                     Envoyé le {{ $q->sent_at?->format('d/m/Y H:i') }}
                 </p>
-                @if ($q->notes) 
-                    <p style="margin: 0; white-space: pre-line;">{{ $q->notes }}</p> 
+                @if ($q->notes)
+                    <p style="margin: 0; white-space: pre-line;">{{ $q->notes }}</p>
                 @endif
             </div>
         @endif
@@ -165,8 +165,8 @@
             <input type="number" name="unit_price" placeholder="Prix unitaire" value="{{ old('unit_price') }}" required style="width: 140px;">
             <button class="btn btn-primary" type="submit">Ajouter</button>
         </form>
-        @foreach (['designation', 'quantity', 'unit', 'unit_price'] as $f) 
-            @error($f) <p class="error" style="margin-top: 0.5rem;">{{ $message }}</p> @enderror 
+        @foreach (['designation', 'quantity', 'unit', 'unit_price'] as $f)
+            @error($f) <p class="error" style="margin-top: 0.5rem;">{{ $message }}</p> @enderror
         @endforeach
     </div>
     @endcan @endif
@@ -181,19 +181,26 @@
         </h3>
         <p style="margin: 0 0 0.5rem; color: #166534; font-weight: 500;">
             Le {{ $q->accepted_at?->format('d/m/Y H:i') }}
-            @if ($q->accepted_by) 
-                par {{ $q->acceptedBy?->name }} (hors ligne : {{ $q->acceptance_channel }}) 
-            @else 
-                par le client (portail) 
+            @if ($q->accepted_by)
+                par {{ $q->acceptedBy?->name }} (hors ligne : {{ $q->acceptance_channel }})
+            @else
+                par le client (portail)
             @endif
         </p>
-        @if ($q->acceptance_note) 
-            <p class="muted" style="margin: 0 0 0.5rem;">{{ $q->acceptance_note }}</p> 
+        @if ($q->acceptance_note)
+            <p class="muted" style="margin: 0 0 0.5rem;">{{ $q->acceptance_note }}</p>
         @endif
-        @if ($q->project) 
+        @if ($q->acceptance_proof)
+            <p style="margin: 0 0 0.5rem;">
+                <a class="btn btn-ghost" href="{{ route('admin.quotes.proof', $q) }}">
+                    <i class="fas fa-paperclip" style="margin-right: 0.35rem;"></i> Télécharger le justificatif
+                </a>
+            </p>
+        @endif
+        @if ($q->project)
             <p style="margin: 0;">
                 Projet : <a href="{{ route('admin.projects.show', $q->project) }}" style="color: #166534; font-weight: 600; text-decoration: none;">{{ $q->project->reference }}</a>
-            </p> 
+            </p>
         @endif
     </div>
     @endif
@@ -209,8 +216,8 @@
         <p style="margin: 0 0 0.5rem; color: #991b1b; font-weight: 500;">
             Le {{ $q->refused_at?->format('d/m/Y H:i') }}
         </p>
-        @if ($q->refusal_reason) 
-            <p class="muted" style="margin: 0;">{{ $q->refusal_reason }}</p> 
+        @if ($q->refusal_reason)
+            <p class="muted" style="margin: 0;">{{ $q->refusal_reason }}</p>
         @endif
     </div>
     @endif
