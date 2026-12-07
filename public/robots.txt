@@ -1,2 +1,10 @@
+# robots.txt : BinB' group
 User-agent: *
-Disallow:
+
+# Zones privées (derrière auth, inutile de les crawler)
+Disallow: /mon-espace
+Disallow: /fichiers/
+Disallow: /avatars/
+Disallow: /devis/
+
+Sitemap: https://binbgroup.com/sitemap.xml

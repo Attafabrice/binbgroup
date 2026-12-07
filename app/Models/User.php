@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -12,7 +10,7 @@ use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable
 {
     use Notifiable, HasRoles, SoftDeletes;
 
@@ -49,18 +47,6 @@ class User extends Authenticatable implements FilamentUser
 
     public function isStaff(): bool{
         return ! $this->isClient() && $this->hasAnyRole(self::STAFF_ROLES);
-    }
-
-    public function canAccessPanel(Panel $panel): bool{
-        if (! $this->is_active) {
-            return false;
-        }
-
-        return match ($panel->getId()) {
-            'admin' => $this->isStaff(),
-            'client' => $this->isClient(),
-            default => false,
-        };
     }
 
     public function getAvatarUrlAttribute(): ?string{

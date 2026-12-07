@@ -2,10 +2,8 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum QuoteStatus: string implements HasLabel, HasColor{
+enum QuoteStatus: string
+{
     case Brouillon = 'brouillon';
     case Envoye = 'envoye';
     case Accepte = 'accepte';

@@ -2,10 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum QuoteRequestStatus: string implements HasLabel, HasColor
+enum QuoteRequestStatus: string
 {
     case Nouvelle = 'nouvelle';
     case EnCours = 'en_cours';

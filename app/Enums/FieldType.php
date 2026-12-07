@@ -2,9 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-
-enum FieldType: string implements HasLabel
+enum FieldType: string
 {
     case Text = 'text';
     case Textarea = 'textarea';
@@ -13,8 +11,7 @@ enum FieldType: string implements HasLabel
     case Date = 'date';
     case File = 'file';
 
-    public function getLabel(): string
-    {
+    public function getLabel(): string{
         return match ($this) {
             self::Text => 'Texte court',
             self::Textarea => 'Texte long',

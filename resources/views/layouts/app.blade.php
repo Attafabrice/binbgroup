@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', "BinB' group | Immobilier, BTP et services en Côte d'Ivoire")</title>
-    <meta name="description" content="@yield('description', "BinB' group, entreprise ivoirienne spécialisée dans le foncier, la construction de bâtiments et de routes, la maintenance informatique, la fourniture de bureaux et l'événementiel.")">
-    <meta name="theme-color" content="#0b5a9e">
+    <meta name="google-site-verification" content="30D5kYqiJ5vG6QxJSRQlivQLWN9t74phNRUwK2tEr9s" />
 
-    <meta property="og:title" content="@yield('og_title', "BinB' group | Nous transformons vos rêves en réalité")">
-    <meta property="og:description" content="@yield('og_description', "Foncier, bâtiment, route, maintenance et événementiel en Côte d'Ivoire.")">
-    <meta property="og:image" content="{{ asset('assets/images/hero.webp') }}">
-    <meta property="og:type" content="website">
+    {{-- Extraire les sections en variables pour le partial SEO --}}
+    @php
+        $section = fn (string $name) => html_entity_decode(trim($__env->yieldContent($name)), ENT_QUOTES);
+        $title       = $section('title');
+        $description = $section('description');
+        $canonical   = $section('canonical') ?: null;
+        $image       = $section('image') ?: null;
+        $noindex     = $__env->hasSection('noindex');
+    @endphp
+    @include('partials.seo')
 
     <link rel="icon" type="image/webp" sizes="32x32" href="{{ asset('assets/icons/favicon-32.webp') }}">
     <link rel="icon" type="image/webp" sizes="192x192" href="{{ asset('assets/icons/favicon-192.webp') }}">

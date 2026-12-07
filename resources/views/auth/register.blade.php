@@ -12,12 +12,12 @@
         grid-template-columns: 1fr 1fr;
         gap: 1rem;
     }
-    
+
     /* Par défaut, tous les champs prennent 2 colonnes (toute la largeur) */
     .register-grid > .form-group {
         grid-column: span 2;
     }
-    
+
     /* Sur mobile, on repasse sur une seule colonne */
     @media (max-width: 576px) {
         .register-grid {
@@ -155,6 +155,11 @@
                 </span>
             </label>
             @error('terms') <div class="error">{{ $message }}</div> @enderror
+        </div>
+
+        {{-- reCAPTCHA (pleine largeur) --}}
+        <div class="form-group" style="margin: 0;">
+            <x-recaptcha />
         </div>
 
         {{-- Bouton Soumettre (pleine largeur) --}}

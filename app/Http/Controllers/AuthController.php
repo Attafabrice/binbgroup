@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\Recaptcha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -15,9 +17,11 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse{
         $credentials = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+                'email'    => ['required', 'email'],
+                'password' => ['required'],
+            ] + Recaptcha::rules(), Recaptcha::messages());
+
+        $credentials = Arr::only($credentials, ['email', 'password']); // pas de clé captcha dans Auth::attempt
 
         // 'is_active' => true : un compte suspendu ne peut pas se connecter
         if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
@@ -46,7 +50,6 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
         return redirect()->route('login');
     }
 }

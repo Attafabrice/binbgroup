@@ -2,10 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum StepStatus: string implements HasLabel, HasColor
+enum StepStatus: string
 {
     case AFaire = 'a_faire';
     case EnCours = 'en_cours';

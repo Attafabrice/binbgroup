@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
 use App\Notifications\TeamAlert;
+use App\Rules\Recaptcha;
 use App\Support\TeamNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class ContactController extends Controller
 {
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $data = $request->validate([
             'name'    => ['required', 'string', 'max:255'],
             'email'   => ['required', 'email', 'max:255'],
@@ -17,8 +20,11 @@ class ContactController extends Controller
             'service' => ['nullable', 'string', 'max:255'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
             'website' => ['prohibited'],
-        ]);
-        $m = ContactMessage::create($data + ['ip_address' => $request->ip()]);
+        ] + Recaptcha::rules(), Recaptcha::messages());
+
+        $m = ContactMessage::create(
+            Arr::except($data, 'g-recaptcha-response') + ['ip_address' => $request->ip()]
+        );
 
         TeamNotifier::send(new TeamAlert(
             'Nouveau message de '.$m->name,

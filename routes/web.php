@@ -7,6 +7,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Admin\QuoteRequestController;
 use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -27,6 +28,7 @@ use App\Models\Service;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Auth (nouveau) si tu es invité
 Route::middleware('guest')->group(function () {

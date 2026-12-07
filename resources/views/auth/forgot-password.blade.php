@@ -12,6 +12,10 @@
             <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
             @error('email') <div class="error">{{ $message }}</div> @enderror
         </div>
+
+        {{-- reCAPTCHA --}}
+        <x-recaptcha />
+
         <button type="submit" class="btn btn-primary">Envoyer le lien</button>
         <p class="auth-signup"><a href="{{ route('login') }}">Retour à la connexion</a></p>
     </form>

@@ -54,6 +54,9 @@
             @endif
         </div>
 
+        {{-- reCAPTCHA --}}
+        <x-recaptcha />
+
         {{-- Soumettre --}}
         <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">
             Se connecter

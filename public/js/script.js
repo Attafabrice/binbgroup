@@ -277,11 +277,13 @@ function initLightbox() {
 
 
 /* Formulaire de contact
-   Sans serveur, le message est préparé dans la messagerie du visiteur.
+   Envoi AJAX vers ContactController::store, avec reCAPTCHA et gestion des erreurs 422.
    ========================================================================== */
 
 function initContactForm() {
     const form = document.getElementById('contact-form');
+    if (!form) return;
+
     const status = form.querySelector('.form-status');
     const serviceSelect = form.querySelector('#service');
 
@@ -292,19 +294,22 @@ function initContactForm() {
         });
     });
 
-    form.querySelectorAll('input, textarea').forEach((field) => {
+    // Efface l'erreur au premier input
+    form.querySelectorAll('input, textarea, select').forEach((field) => {
         field.addEventListener('input', () => {
-            field.closest('.form-field').classList.remove('has-error');
+            field.closest('.form-field')?.classList.remove('has-error');
         });
     });
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
-        const invalidFields = [...form.querySelectorAll('input, textarea')].filter((field) => !field.checkValidity());
+        // 1) Validation HTML5 côté client
+        const invalidFields = [...form.querySelectorAll('input[required], textarea[required], select[required]')]
+            .filter((field) => !field.checkValidity() && field.name !== 'website');
 
         form.querySelectorAll('.form-field').forEach((field) => field.classList.remove('has-error'));
-        invalidFields.forEach((field) => field.closest('.form-field').classList.add('has-error'));
+        invalidFields.forEach((field) => field.closest('.form-field')?.classList.add('has-error'));
 
         if (invalidFields.length) {
             status.className = 'form-status is-error';
@@ -313,20 +318,92 @@ function initContactForm() {
             return;
         }
 
-        const data = new FormData(form);
-        const subject = `Demande de contact${data.get('service') ? ' – ' + data.get('service') : ''}`;
-        const body = [
-            `Nom : ${data.get('name')}`,
-            `Email : ${data.get('email')}`,
-            `Téléphone : ${data.get('phone') || '-'}`,
-            '',
-            data.get('message'),
-        ].join('\n');
+        // 2) Vérifie que le reCAPTCHA a été coché (si activé)
+        const recaptchaWidget = form.querySelector('.g-recaptcha');
+        const recaptchaToken = form.querySelector('[name="g-recaptcha-response"]')?.value;
+        if (recaptchaWidget && !recaptchaToken) {
+            status.className = 'form-status is-error';
+            status.textContent = 'Merci de valider le captcha avant l’envoi.';
+            return;
+        }
 
-        window.location.href = `mailto:contact@binbgroup.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        // 3) Envoi AJAX
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        status.className = 'form-status';
+        status.textContent = 'Envoi en cours…';
 
-        status.className = 'form-status is-success';
-        status.textContent = 'Merci ! Votre messagerie va s\'ouvrir pour finaliser l\'envoi.';
-        form.reset();
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value,
+                },
+            });
+
+            // 422 : erreurs de validation (email, message, captcha, honeypot…)
+            if (response.status === 422) {
+                const data = await response.json();
+                const errors = data.errors ?? {};
+
+                Object.entries(errors).forEach(([field, messages]) => {
+                    const input = form.querySelector(`[name="${field}"]`);
+                    const wrapper = input?.closest('.form-field');
+                    if (wrapper) {
+                        wrapper.classList.add('has-error');
+                        let errorEl = wrapper.querySelector('.error');
+                        if (!errorEl) {
+                            errorEl = document.createElement('p');
+                            errorEl.className = 'error';
+                            wrapper.appendChild(errorEl);
+                        }
+                        errorEl.textContent = messages[0];
+                    }
+                });
+
+                status.className = 'form-status is-error';
+                status.textContent = 'Merci de corriger les erreurs et de réessayer.';
+                return;
+            }
+
+            // Autres erreurs (419 CSRF expiré, 500…)
+            if (!response.ok) {
+                status.className = 'form-status is-error';
+                status.textContent = response.status === 419
+                    ? 'Votre session a expiré. Rechargez la page et réessayez.'
+                    : 'Une erreur est survenue. Réessayez dans quelques instants.';
+                return;
+            }
+
+            // 200 : succès
+            const data = await response.json();
+            status.className = 'form-status is-success';
+            status.textContent = data.message ?? 'Merci, votre message a bien été envoyé.';
+            form.reset();
+            resetRecaptcha(form);
+
+        } catch (err) {
+            console.error(err);
+            status.className = 'form-status is-error';
+            status.textContent = 'Impossible d’envoyer le message. Vérifiez votre connexion.';
+        } finally {
+            submitBtn.disabled = false;
+        }
     });
 }
+
+/** Réinitialise le widget reCAPTCHA (token à usage unique). */
+function resetRecaptcha(form) {
+    if (typeof grecaptcha === 'undefined') return;
+    const el = form.querySelector('.g-recaptcha');
+    if (!el) return;
+    try {
+        grecaptcha.reset();
+    } catch (_) {
+        // widget déjà réinitialisé ou non initialisé
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initContactForm);
