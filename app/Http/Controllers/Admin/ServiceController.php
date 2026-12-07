@@ -67,7 +67,7 @@ class ServiceController extends Controller
 
         if ($file = $request->file('image')) {
             $name = Str::uuid().'.'.$file->extension();
-            $file->move(public_path('assets/images/services'), $name); // dossier public : l'image s'affiche sur le site
+            $file->move('/home/htdocs/assets/images/services', $name); // dossier public : l'image s'affiche sur le site
             if ($service) {
                 $this->deleteImage($service);
             }
@@ -80,7 +80,7 @@ class ServiceController extends Controller
     private function deleteImage(Service $service): void{
         // on ne supprime que les images uploadées d'ici, jamais celles posées à la main
         if ($service->image && str_starts_with($service->image, 'services/')) {
-            @unlink(public_path('assets/images/'.$service->image));
+            @unlink('/home/htdocs/assets/images/'.$service->image);
         }
     }
 }
