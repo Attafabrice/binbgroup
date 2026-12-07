@@ -32,6 +32,14 @@
     <script>document.documentElement.classList.add('js');</script>
     <script src="{{ asset('js/script.js') }}" defer></script>
     @stack('head')
+        <!-- Google Analytics 4 - BINB Group -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3WZEVY2P1W"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3WZEVY2P1W');
+    </script>
 </head>
 <body>
     @include('partials.icons')
