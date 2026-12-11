@@ -2,6 +2,10 @@
 @section('title', 'Mon profil')
 
 @section('content')
+<x-breadcrumb :items="[
+    ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+    ['label' => 'Mon profil'],
+]" />
 @php $isCompany = $client->type === \App\Enums\ClientType::Entreprise; @endphp
 
 <div class="card avatar-card" style="margin-bottom:1rem">

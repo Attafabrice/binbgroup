@@ -1,0 +1,80 @@
+/* =========================================================
+   Personnalisation SweetAlert2 (Thème BinB Group)
+   ========================================================= */
+:root {
+    --binb-primary: #0b5a9e;      /* Bleu principal BinB */
+    --binb-primary-dark: #084679; /* Bleu foncé pour le hover */
+    --binb-secondary: #f3f5f8;    /* Gris très clair */
+    --binb-danger: #dc2626;       /* Rouge d'alerte */
+    --binb-text: #1c2430;
+    --binb-muted: #4b5563;
+    --binb-radius: 12px;
+}
+
+.binb-popup { 
+    border-radius: var(--binb-radius); 
+    padding: 1.5rem; 
+    font-family: inherit; 
+}
+
+.binb-title { 
+    font-size: 1.25rem; 
+    font-weight: 600; 
+    color: var(--binb-text); 
+}
+
+.binb-text { 
+    font-size: 0.95rem; 
+    color: var(--binb-muted); 
+}
+
+.binb-actions { 
+    gap: 0.75rem; 
+    margin-top: 1.5rem;
+}
+
+/* Boutons */
+.binb-btn { 
+    padding: 0.6rem 1.25rem; 
+    border-radius: 8px; 
+    font-size: 0.9rem; 
+    font-weight: 500; 
+    border: 0; 
+    cursor: pointer; 
+    transition: all 0.2s ease-in-out;
+}
+
+.binb-btn-primary { 
+    background: var(--binb-primary); 
+    color: #fff; 
+}
+.binb-btn-primary:hover {
+    background: var(--binb-primary-dark);
+}
+
+.binb-btn-secondary { 
+    background: var(--binb-secondary); 
+    color: var(--binb-text); 
+    border: 1px solid var(--c-border, #e2e6ec);
+}
+.binb-btn-secondary:hover {
+    background: #e2e6ec; /* Légèrement plus foncé au survol */
+}
+
+/* Accessibilité (Focus) */
+.binb-btn:focus-visible { 
+    outline: 2px solid var(--binb-primary); 
+    outline-offset: 2px; 
+}
+
+/* Toast (Notifications en haut à droite) */
+.binb-toast { 
+    border-radius: 8px; 
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); 
+    font-size: 0.875rem; 
+}
+
+/* Barre de progression du timer */
+.swal2-timer-progress-bar { 
+    background: var(--binb-primary); 
+}

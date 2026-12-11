@@ -168,6 +168,17 @@ h3 {
     color: var(--c-muted);
     font-size: .85rem;
 }
+.c-footer span{
+    margin-left: 778px;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+/* L'effet d'illumination au survol */
+.c-footer span:hover {
+    color: #ffffff; /* Texte blanc */
+    text-shadow: 0 0 10px rgba(226, 5, 21, 0.9), 
+                 0 0 20px rgba(226, 5, 21, 0.7), 
+                 0 0 30px rgba(226, 5, 21, 0.5); 
+}
 
 .c-burger,
 .c-overlay {

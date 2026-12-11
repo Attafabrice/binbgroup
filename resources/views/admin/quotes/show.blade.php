@@ -10,10 +10,13 @@
 @endphp
 
 <div style="max-width: 1000px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Devis', 'url' => route('admin.quotes.index')],
+        ['label' => $q->reference],
+    ]" />
 
-    {{-- ========================================== --}}
-    {{-- En-tête du devis                          --}}
-    {{-- ========================================== --}}
+    {{-- En-tête --}}
     <div class="card" style="margin-bottom: 1.5rem;">
         <div class="actions" style="justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
             <div>
@@ -43,9 +46,7 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Informations                              --}}
-    {{-- ========================================== --}}
+    {{-- Informations --}}
     <div class="card" style="margin-bottom: 1.5rem;">
         <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--c-text);">
             <i class="fas fa-info-circle" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -99,9 +100,7 @@
         @endif
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Lignes du devis                           --}}
-    {{-- ========================================== --}}
+    {{-- Lignes du devis --}}
     <div class="card" style="margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
         <div style="padding: 1.25rem 1.25rem 0;">
             <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text);">
@@ -130,7 +129,8 @@
                         <td style="padding: 1rem; text-align: right; font-weight: 600;">{{ \App\Models\Quote::money($i->total) }}</td>
                         <td style="padding: 1rem; text-align: right; width: 50px;">
                             @if ($draft) @can('update', $q)
-                                <form method="POST" action="{{ route('admin.quotes.items.destroy', [$q, $i]) }}" onsubmit="return confirm('Supprimer cette ligne ?')" style="margin: 0;">
+                                <form method="POST" action="{{ route('admin.quotes.items.destroy', [$q, $i]) }}"
+                                      data-confirm="Supprimer cette ligne ?" style="margin: 0;">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost" type="submit" style="color: var(--c-danger); border-color: var(--c-danger); padding: 0.25rem 0.5rem; font-size: 1rem; line-height: 1;">×</button>
                                 </form>
@@ -153,7 +153,7 @@
         </div>
     </div>
 
-    {{-- Formulaire d'ajout de ligne (si brouillon) --}}
+    {{-- Ajout de ligne (brouillon) --}}
     @if ($draft) @can('update', $q)
     <div class="card" style="margin-bottom: 1.5rem; background: #f8fafc;">
         <h3 style="margin-bottom: 1rem; font-size: 1rem; color: var(--c-text);">Ajouter une ligne</h3>
@@ -171,9 +171,7 @@
     </div>
     @endcan @endif
 
-    {{-- ========================================== --}}
-    {{-- Statut : Accepté                          --}}
-    {{-- ========================================== --}}
+    {{-- Statut : Accepté --}}
     @if ($q->status === S::Accepte)
     <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--c-success); background: #f0fdf4;">
         <h3 style="margin-bottom: 0.75rem; font-size: 1.1rem; color: #166534;">
@@ -205,9 +203,7 @@
     </div>
     @endif
 
-    {{-- ========================================== --}}
-    {{-- Statut : Refusé                           --}}
-    {{-- ========================================== --}}
+    {{-- Statut : Refusé --}}
     @if ($q->status === S::Refuse)
     <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--c-danger); background: #fef2f2;">
         <h3 style="margin-bottom: 0.75rem; font-size: 1.1rem; color: #991b1b;">
@@ -222,9 +218,7 @@
     </div>
     @endif
 
-    {{-- ========================================== --}}
-    {{-- Actions (Envoi / Acceptation hors ligne)  --}}
-    {{-- ========================================== --}}
+    {{-- Actions (Envoi / Acceptation hors ligne) --}}
     @if ($draft)
         @can('send', $q)
         <div class="card" style="background: #eff6ff; border: 1px solid #bfdbfe;">
@@ -234,9 +228,13 @@
             <p class="muted" style="margin-bottom: 1rem; font-size: 0.9rem; color: #1e40af;">
                 L'envoi fige le devis et prévient le client par email. Il ne sera plus modifiable.
             </p>
-            <form method="POST" action="{{ route('admin.quotes.send', $q) }}">
+            <form method="POST" action="{{ route('admin.quotes.send', $q) }}"
+                  data-confirm="Envoyer ce devis au client ?"
+                  data-confirm-text="Il ne sera plus modifiable et le client sera prévenu par email."
+                  data-confirm-icon="question"
+                  data-confirm-btn="Envoyer">
                 @csrf
-                <button class="btn btn-primary" type="submit" onclick="return confirm('Envoyer ce devis ? Il ne sera plus modifiable.')">
+                <button class="btn btn-primary" type="submit">
                     <i class="fas fa-check" style="margin-right: 0.35rem;"></i> Envoyer au client
                 </button>
             </form>
@@ -248,7 +246,11 @@
             <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: #854d0e;">
                 <i class="fas fa-handshake" style="margin-right: 0.5rem;"></i> Enregistrer une acceptation hors ligne
             </h3>
-            <form method="POST" action="{{ route('admin.quotes.accept-offline', $q) }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('admin.quotes.accept-offline', $q) }}" enctype="multipart/form-data"
+                  data-confirm="Enregistrer l'acceptation ?"
+                  data-confirm-text="Le projet sera créé automatiquement."
+                  data-confirm-icon="question"
+                  data-confirm-btn="Enregistrer">
                 @csrf
                 <div class="grid-2">
                     <div class="form-group">
@@ -270,7 +272,7 @@
                     <textarea name="note" rows="2" required>{{ old('note') }}</textarea>
                     @error('note') <p class="error">{{ $message }}</p> @enderror
                 </div>
-                <button class="btn btn-primary" type="submit" onclick="return confirm('Enregistrer l\'acceptation et créer le projet ?')">
+                <button class="btn btn-primary" type="submit">
                     <i class="fas fa-save" style="margin-right: 0.35rem;"></i> Enregistrer
                 </button>
             </form>

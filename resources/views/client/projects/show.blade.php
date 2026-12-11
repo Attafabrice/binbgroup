@@ -2,6 +2,11 @@
 @section('title', 'Projet '.$p->reference)
 
 @section('content')
+<x-breadcrumb :items="[
+    ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+    ['label' => 'Mes projets', 'url' => route('client.projects.index')],
+    ['label' => $p->reference],
+]" />
 <div class="card" style="margin-bottom: 1rem;">
     <div class="actions" style="justify-content: space-between;">
         <div>

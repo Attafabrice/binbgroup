@@ -2,6 +2,10 @@
 @section('title', 'Mes devis')
 
 @section('content')
+<x-breadcrumb :items="[
+    ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+    ['label' => 'Mes devis'],
+]" />
 <div class="card">
 <table class="table">
     <tr><th>Référence</th><th>Objet</th><th>Total TTC</th><th>Valable jusqu'au</th><th>Statut</th><th></th></tr>

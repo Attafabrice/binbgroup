@@ -10,6 +10,11 @@
 @endphp
 
 <div style="max-width: 900px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Mes devis', 'url' => route('client.quotes.index')],
+        ['label' => $q->reference],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- En-tête du devis                          --}}

@@ -5,10 +5,13 @@
 
 @section('content')
 <div style="max-width: 1000px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Services', 'url' => route('admin.services.index')],
+        ['label' => $service->exists ? $service->name : 'Nouveau service'],
+    ]" />
 
-    {{-- ========================================== --}}
-    {{-- En-tête de la page                        --}}
-    {{-- ========================================== --}}
+    {{-- En-tête --}}
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <h2 style="margin: 0; font-size: 1.25rem; color: var(--c-text);">
             <i class="fas fa-concierge-bell" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -19,20 +22,18 @@
         </a>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Informations générales                    --}}
-    {{-- ========================================== --}}
+    {{-- Informations générales --}}
     <div class="card" style="margin-bottom: 1.5rem;">
         <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
             <i class="fas fa-info-circle" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
             Informations
         </h3>
-        
+
         <form method="POST" enctype="multipart/form-data"
               action="{{ $service->exists ? route('admin.services.update', $service) : route('admin.services.store') }}">
             @csrf
             @if ($service->exists) @method('PUT') @endif
-            
+
             <div class="grid-2">
                 <div class="form-group">
                     <label>Nom du service</label>
@@ -45,28 +46,28 @@
                     @error('lead') <p class="error">{{ $message }}</p> @enderror
                 </div>
             </div>
-            
+
             <div class="form-group">
                 <label>Description</label>
                 <textarea name="description" rows="4">{{ old('description', $service->description) }}</textarea>
             </div>
-            
+
             <div class="form-group" style="background: var(--c-bg); padding: 1rem; border-radius: var(--radius);">
                 <label>Image (JPG/PNG/WEBP, 3 Mo)</label>
-                @if ($service->image_url) 
+                @if ($service->image_url)
                     <div style="margin-bottom: 0.75rem;">
-                        <img src="{{ $service->image_url }}" alt="" style="height: 80px; border-radius: var(--radius); border: 1px solid var(--c-border); object-fit: cover;"> 
+                        <img src="{{ $service->image_url }}" alt="" style="height: 80px; border-radius: var(--radius); border: 1px solid var(--c-border); object-fit: cover;">
                     </div>
                 @endif
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp" style="background: #fff;">
                 @error('image') <p class="error">{{ $message }}</p> @enderror
             </div>
-            
+
             <label class="check" style="margin-bottom: 1.5rem;">
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $service->is_active))> 
+                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $service->is_active))>
                 <span style="font-weight: 500;">Visible sur le site public</span>
             </label>
-            
+
             <button class="btn btn-primary" type="submit">
                 <i class="fas fa-save" style="margin-right: 0.35rem;"></i> Enregistrer
             </button>
@@ -75,9 +76,7 @@
 
     @if ($service->exists)
 
-        {{-- ========================================== --}}
-        {{-- Champs du formulaire                      --}}
-        {{-- ========================================== --}}
+        {{-- Champs du formulaire --}}
         <div class="card" style="margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
             <div style="padding: 1.25rem 1.25rem 0;">
                 <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text);">
@@ -85,7 +84,7 @@
                     Champs du formulaire de demande
                 </h3>
             </div>
-            
+
             <div style="overflow-x: auto;">
                 <table class="table" style="margin: 0;">
                     <thead>
@@ -134,8 +133,8 @@
                                             <div class="form-group">
                                                 <label style="font-size: 0.85rem;">Type</label>
                                                 <select name="type" style="background: #fff;">
-                                                    @foreach ($types as $t) 
-                                                        <option value="{{ $t->value }}" @selected($f->type === $t)>{{ $t->getLabel() }}</option> 
+                                                    @foreach ($types as $t)
+                                                        <option value="{{ $t->value }}" @selected($f->type === $t)>{{ $t->getLabel() }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
@@ -148,7 +147,9 @@
                                             </label>
                                             <button class="btn btn-primary" type="submit" style="font-size: 0.85rem; width: 100%;">Enregistrer</button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.services.fields.destroy', [$service, $f]) }}" onsubmit="return confirm('Supprimer ce champ ?')" style="margin-top: 0.5rem;">
+                                        <form method="POST" action="{{ route('admin.services.fields.destroy', [$service, $f]) }}"
+                                              data-confirm="Supprimer ce champ ?"
+                                              style="margin-top: 0.5rem;">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; width: 100%; color: var(--c-danger); border-color: var(--c-danger);">Supprimer</button>
                                         </form>
@@ -189,9 +190,7 @@
             </div>
         </div>
 
-        {{-- ========================================== --}}
-        {{-- Étapes types des projets                  --}}
-        {{-- ========================================== --}}
+        {{-- Étapes types des projets --}}
         <div class="card" style="padding: 0; overflow: hidden;">
             <div style="padding: 1.25rem 1.25rem 0;">
                 <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text);">
@@ -239,7 +238,9 @@
                                             <input type="number" name="weight" value="{{ $s->weight }}" min="1" max="100" style="width: 80px; background: #fff;" required>
                                             <button class="btn btn-primary" type="submit" style="font-size: 0.85rem;">OK</button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.services.steps.destroy', [$service, $s]) }}" onsubmit="return confirm('Supprimer cette étape type ?')" style="margin-top: 0.5rem;">
+                                        <form method="POST" action="{{ route('admin.services.steps.destroy', [$service, $s]) }}"
+                                              data-confirm="Supprimer cette étape type ?"
+                                              style="margin-top: 0.5rem;">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; width: 100%; color: var(--c-danger); border-color: var(--c-danger);">Supprimer</button>
                                         </form>

@@ -7,7 +7,14 @@
     <meta name="theme-color" content="#0f1b2d">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Mon espace') · BinB' group</title>
+    <link rel="icon" type="image/webp" sizes="32x32" href="{{ asset('assets/icons/favicon-32.webp') }}">
+    <link rel="icon" type="image/webp" sizes="192x192" href="{{ asset('assets/icons/favicon-192.webp') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/icons/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/client.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{{ asset('css/binb-swal.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.js"></script>
+    <script src="{{ asset('js/binb-alerts.js') }}" defer></script>
     @stack('styles')
 </head>
 <body class="client-body">
@@ -49,13 +56,10 @@
     </header>
 
     <main class="c-main" id="contenu">
-        @if (session('success')) <div class="alert alert-success" role="status">{{ session('success') }}</div> @endif
-        @if (session('error'))   <div class="alert alert-danger" role="alert">{{ session('error') }}</div> @endif
-
         @yield('content')
     </main>
 
-    <footer class="c-footer">© {{ date('Y') }} BinB' group</footer>
+    <footer class="c-footer">© {{ date('Y') }} BinB' group <span>Développé par DezignextAgency</span></footer>
 </div>
 
 <script>
@@ -68,5 +72,6 @@
     })();
 </script>
 @stack('scripts')
+@include('partials.flash')
 </body>
 </html>

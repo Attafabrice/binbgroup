@@ -10,10 +10,13 @@
 @endphp
 
 <div style="max-width: 1000px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Demandes de devis', 'url' => route('admin.quote-requests.index')],
+        ['label' => $r->reference],
+    ]" />
 
-    {{-- ========================================== --}}
-    {{-- En-tête de la demande                     --}}
-    {{-- ========================================== --}}
+    {{-- En-tête --}}
     <div class="card" style="margin-bottom: 1.5rem;">
         <div class="actions" style="justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
             <div>
@@ -34,11 +37,8 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Client & Détails                          --}}
-    {{-- ========================================== --}}
+    {{-- Client & Détails --}}
     <div class="grid-2" style="margin-bottom: 1.5rem;">
-        {{-- Bloc Client --}}
         <div class="card" style="margin: 0;">
             <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
                 <i class="fas fa-user" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -68,7 +68,6 @@
             </div>
         </div>
 
-        {{-- Bloc Détails --}}
         <div class="card" style="margin: 0;">
             <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
                 <i class="fas fa-list-alt" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -92,9 +91,7 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Documents joints                          --}}
-    {{-- ========================================== --}}
+    {{-- Documents joints --}}
     <div class="card" style="margin-bottom: 1.5rem;">
         <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); padding-bottom: 0.75rem;">
             <i class="fas fa-paperclip" style="color: var(--c-primary); margin-right: 0.5rem;"></i>
@@ -113,9 +110,7 @@
         @endforelse
     </div>
 
-    {{-- ========================================== --}}
-    {{-- Décision (si déjà traitée)                --}}
-    {{-- ========================================== --}}
+    {{-- Décision --}}
     @if ($r->decision_note)
     <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--c-primary); background: #f0f7ff;">
         <h3 style="margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--c-text);">
@@ -129,9 +124,7 @@
     </div>
     @endif
 
-    {{-- ========================================== --}}
-    {{-- Devis liés (protégé par view_quote)       --}}
-    {{-- ========================================== --}}
+    {{-- Devis liés --}}
     @can('view_quote')
         @if ($r->quotes->isNotEmpty())
         <div class="card" style="margin-bottom: 1.5rem;">
@@ -151,9 +144,7 @@
         @endif
     @endcan
 
-    {{-- ========================================== --}}
-    {{-- Actions (si demande en cours)             --}}
-    {{-- ========================================== --}}
+    {{-- Actions --}}
     @if ($open)
     <div class="card" style="background: #f8fafc;">
         <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--c-text);">
@@ -164,7 +155,10 @@
         @can('take', $r)
             @if ($r->status === S::Nouvelle)
                 <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--c-border);">
-                    <form method="POST" action="{{ route('admin.quote-requests.take', $r) }}">
+                    <form method="POST" action="{{ route('admin.quote-requests.take', $r) }}"
+                          data-confirm="Prendre en charge cette demande ?"
+                          data-confirm-icon="question"
+                          data-confirm-btn="Prendre en charge">
                         @csrf
                         <button class="btn btn-ghost" type="submit">
                             <i class="fas fa-hand-paper" style="margin-right: 0.35rem;"></i> Prendre en charge la demande
@@ -179,13 +173,17 @@
             @can('accept', $r)
             <div style="background: #f0fdf4; padding: 1.5rem; border-radius: var(--radius); border: 1px solid #bbf7d0;">
                 <h4 style="margin: 0 0 0.75rem; color: #166534;">Valider la demande</h4>
-                <form method="POST" action="{{ route('admin.quote-requests.accept', $r) }}">
+                <form method="POST" action="{{ route('admin.quote-requests.accept', $r) }}"
+                      data-confirm="Valider cette demande ?"
+                      data-confirm-text="Un devis brouillon sera créé."
+                      data-confirm-icon="question"
+                      data-confirm-btn="Valider">
                     @csrf
                     <div class="form-group">
                         <label style="font-size: 0.9rem;">Message au client <span class="muted" style="font-weight: normal;">(facultatif)</span></label>
                         <textarea name="note" rows="3" style="background: #fff;">{{ old('note') }}</textarea>
                     </div>
-                    <button class="btn btn-success" type="submit" style="width: 100%;" onclick="return confirm('Valider cette demande ? Un devis brouillon sera créé.')">
+                    <button class="btn btn-success" type="submit" style="width: 100%;">
                         <i class="fas fa-check" style="margin-right: 0.35rem;"></i> Valider
                     </button>
                 </form>
@@ -196,14 +194,17 @@
             @can('reject', $r)
             <div style="background: #fef2f2; padding: 1.5rem; border-radius: var(--radius); border: 1px solid #fecaca;">
                 <h4 style="margin: 0 0 0.75rem; color: #991b1b;">Refuser la demande</h4>
-                <form method="POST" action="{{ route('admin.quote-requests.reject', $r) }}">
+                <form method="POST" action="{{ route('admin.quote-requests.reject', $r) }}"
+                      data-confirm="Refuser cette demande ?"
+                      data-confirm-icon="warning"
+                      data-confirm-btn="Refuser">
                     @csrf
                     <div class="form-group">
                         <label style="font-size: 0.9rem;">Motif du refus <span style="color: #991b1b;">*</span></label>
                         <textarea name="reason" rows="3" required style="background: #fff;">{{ old('reason') }}</textarea>
                         @error('reason') <p class="error">{{ $message }}</p> @enderror
                     </div>
-                    <button class="btn btn-danger" type="submit" style="width: 100%;" onclick="return confirm('Refuser cette demande ?')">
+                    <button class="btn btn-danger" type="submit" style="width: 100%;">
                         <i class="fas fa-times" style="margin-right: 0.35rem;"></i> Refuser
                     </button>
                 </form>

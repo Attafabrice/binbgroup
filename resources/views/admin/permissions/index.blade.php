@@ -5,6 +5,10 @@
 
 @section('content')
 <div style="max-width: 900px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Permissions'],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- Formulaire de création                    --}}

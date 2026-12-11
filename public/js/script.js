@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initHeader() {
     const header = document.getElementById('header');
-    const backToTop = document.querySelector('.back-to-top');
+    const floaters = document.querySelectorAll('.back-to-top, .social-float');
 
     const update = () => {
         header.classList.toggle('is-scrolled', window.scrollY > 20);
-        backToTop.classList.toggle('is-visible', window.scrollY > 600);
+        floaters.forEach(el => el.classList.toggle('is-visible', window.scrollY > 600));
     };
 
     update();

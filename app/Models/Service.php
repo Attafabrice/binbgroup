@@ -6,15 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Models\Concerns\LogsActivity;
-use Spatie\Activitylog\Support\LogOptions;
 
 class Service extends Model
 {
     protected $guarded = [];
 
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
     ];
 
     protected static function booted(): void{
@@ -25,18 +23,26 @@ class Service extends Model
         return $q->where('is_active', true)->orderBy('position');
     }
 
-    public function fields(): HasMany {
+    public function fields(): HasMany{
         return $this->hasMany(ServiceField::class)->orderBy('position');
     }
-    public function stepTemplates(): HasMany {
-        return $this->hasMany(StepTemplate::class)->orderBy('position'); 
+
+    public function stepTemplates(): HasMany{
+        return $this->hasMany(StepTemplate::class)->orderBy('position');
     }
-    public function quoteRequests(): HasMany {
-        return $this->hasMany(QuoteRequest::class); 
+
+    public function quoteRequests(): HasMany{
+        return $this->hasMany(QuoteRequest::class);
     }
-    public function projects(): HasMany {
-        return $this->hasMany(Project::class); 
+
+    public function quotes(): HasMany{
+        return $this->hasMany(Quote::class);
     }
+
+    public function projects(): HasMany{
+        return $this->hasMany(Project::class);
+    }
+
     public function getImageUrlAttribute(): ?string{
         return $this->image ? asset('assets/images/'.$this->image) : null;
     }

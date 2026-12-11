@@ -1,6 +1,9 @@
 <?php
 
+// lang/fr/roles.php
 return [
-    'super_admin' => 'Super administrateur', 'admin' => 'Administrateur', 'commercial' => 'Commercial',
-    'chef_projet' => 'Chef de projet', 'technicien' => 'Technicien', 'client' => 'Client',
+    'super_admin' => 'Super administrateur',
+    'admin'       => 'Administrateur',
+    //'commercial'  => 'Commercial',
+    'secretaire'  => 'Secrétaire',
 ];

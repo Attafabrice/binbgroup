@@ -7,6 +7,11 @@
 @php $company = $c->type === \App\Enums\ClientType::Entreprise; @endphp
 
 <div style="max-width: 1100px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Clients', 'url' => route('admin.clients.index')],
+        ['label' => $c->display_name],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- En-tête du client                         --}}

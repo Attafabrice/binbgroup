@@ -46,8 +46,8 @@
         <div class="footer-bottom">
             <p>&copy; <span id="year">2026</span> BinB' group. Tous droits réservés.</p>
             <a href="{{ route('home') }}#accueil" class="footer-top">
-                Haut de page
-                <svg class="icon"><use href="#icon-arrow-up"/></svg>
+                Developpé par DezignextAgency
+                {{-- <svg class="icon"><use href="#icon-arrow-up"/></svg> --}}
             </a>
         </div>
     </div>

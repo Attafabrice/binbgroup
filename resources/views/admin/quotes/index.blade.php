@@ -9,6 +9,10 @@
     {{-- ========================================== --}}
     {{-- Filtres                                   --}}
     {{-- ========================================== --}}
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Devis'],
+    ]" />
     <form method="GET" class="card inline-form" style="margin-bottom: 1.5rem; background: #f8fafc; padding: 1rem;">
         <div class="form-group" style="margin: 0; flex: 1; min-width: 200px;">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher par référence..." style="margin: 0;">

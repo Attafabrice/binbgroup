@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\{Project, Quote, QuoteRequest, User};
 use App\Services\AccountService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,13 +17,15 @@ class TeamController extends Controller
     public function __construct(private AccountService $accounts) {}
 
     /** Rôles attribuables : jamais « client » ; super_admin et admin réservés au super_admin. */
-    private function roles(): array{
+    private function roles(): array
+    {
         return Role::where('name', '!=', 'client')
             ->when(! auth()->user()->hasRole('super_admin'), fn ($q) => $q->whereNotIn('name', ['super_admin', 'admin']))
             ->orderBy('name')->pluck('name')->all();
     }
 
-    private function member(User $user): User{
+    private function member(User $user): User
+    {
         abort_if($user->isClient(), 404);
         abort_unless($this->accounts->canManage(auth()->user(), $user), 403);
         return $user;
@@ -31,11 +34,13 @@ class TeamController extends Controller
     public function index(Request $request){
         $this->authorize('viewAny', User::class);
 
+        $term = $request->filled('q') ? '%'.addcslashes($request->q, '%_\\').'%' : null;
         $members = User::with('roles')
             ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'client'))
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q
-            ->where('name', 'like', '%'.$request->q.'%')->orWhere('email', 'like', '%'.$request->q.'%')))
+            ->when($term, fn ($q) => $q->where(fn ($q) => $q
+                ->where('name', 'like', $term)->orWhere('email', 'like', $term)))
             ->orderBy('name')->paginate(20)->withQueryString();
+
         return view('admin.team.index', compact('members'));
     }
 
@@ -63,13 +68,18 @@ class TeamController extends Controller
             $u->assignRole($d['role']);
             return $u;
         });
+        $sent = $this->accounts->invite($user);
 
-        $this->accounts->invite($user);
-        return redirect()->route('admin.team.edit', $user)->with('success', 'Compte créé. Un lien pour choisir son mot de passe a été envoyé à '.$user->email.'.');
+        return redirect()->route('admin.team.edit', $user)->with(
+            $sent ? 'success' : 'error',
+            $sent
+                ? 'Compte créé. Un lien pour choisir son mot de passe a été envoyé à '.$user->email.'.'
+                : 'Compte créé, mais l\'email d\'invitation n\'a pas pu être envoyé. Utilise « Renvoyer le lien ».'
+        );
     }
 
     public function edit(User $user){
-        $this->authorize('view', $this->member($user)) ;
+        $this->authorize('view', $this->member($user));
         return view('admin.team.form', ['member' => $user->load('roles'), 'roles' => $this->roles()]);
     }
 
@@ -82,8 +92,10 @@ class TeamController extends Controller
             'role'  => ['required', Rule::in($this->roles())],
         ], ['phone.regex' => 'Numéro invalide. Exemple : 07 00 00 00 00']);
 
-        $user->update(['name' => $d['name'], 'phone' => $d['phone'] ?? null]);
-        $user->syncRoles([$d['role']]);
+        DB::transaction(function () use ($user, $d) {
+            $user->update(['name' => $d['name'], 'phone' => $d['phone'] ?? null]);
+            $user->syncRoles([$d['role']]);
+        });
         return back()->with('success', 'Membre mis à jour.');
     }
 
@@ -95,8 +107,10 @@ class TeamController extends Controller
 
     public function invite(User $user){
         $this->authorize('manageAccount', $this->member($user));
-        $this->accounts->invite($user);
-        return back()->with('success', 'Nouveau lien envoyé à '.$user->email.'.');
+
+        return $this->accounts->invite($user)
+            ? back()->with('success', 'Nouveau lien envoyé à '.$user->email.'.')
+            : back()->with('error', 'L\'email n\'a pas pu être envoyé. Réessaie dans un instant.');
     }
 
     public function destroy(User $user){
@@ -110,7 +124,12 @@ class TeamController extends Controller
             return back()->with('error', 'Ce compte a un historique (demandes, devis ou projets) : suspends-le au lieu de le supprimer.');
         }
 
-        $user->delete();
+        try {
+            $user->delete();
+        } catch (QueryException $e) {
+            report($e); // autre clé étrangère vers users non couverte ci-dessus
+            return back()->with('error', 'Suppression impossible : ce compte est lié à d\'autres données. Suspends-le.');
+        }
         return redirect()->route('admin.team.index')->with('success', 'Compte supprimé.');
     }
 }

@@ -5,6 +5,10 @@
 
 @section('content')
 <div style="max-width: 1100px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Services'],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- En-tête avec bouton de création           --}}
@@ -76,9 +80,10 @@
                                 <a class="btn btn-ghost" href="{{ route('admin.services.edit', $s) }}" style="font-size: 0.85rem;">
                                     <i class="fas fa-edit" style="margin-right: 0.25rem;"></i> Modifier
                                 </a>
-                                
                                 @can('delete', $s)
-                                    <form method="POST" action="{{ route('admin.services.destroy', $s) }}" onsubmit="return confirm('Supprimer ce service ?')" style="margin: 0;">
+                                    <form method="POST" action="{{ route('admin.services.destroy', $s) }}"
+                                        data-confirm="Supprimer ce service ?"
+                                        style="margin: 0;">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost" type="submit" style="font-size: 0.85rem; color: var(--c-danger); border-color: var(--c-danger);">
                                             <i class="fas fa-trash-alt" style="margin-right: 0.25rem;"></i> Supprimer

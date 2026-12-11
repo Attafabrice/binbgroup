@@ -5,6 +5,11 @@
 
 @section('content')
 <div style="max-width: 900px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Mes demandes', 'url' => route('client.requests.index')],
+        ['label' => $r->reference],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- En-tête de la demande                      --}}

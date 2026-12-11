@@ -4,6 +4,13 @@
 @section('nav') @include('client._nav') @endsection
 
 @section('content')
+<div style="max-width: 800px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Mes demandes', 'url' => route('client.requests.index')],
+        ['label' => 'Nouvelle demande'],
+    ]" />
+</div>
 <div class="card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
     
     @if (! $service)

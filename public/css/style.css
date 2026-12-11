@@ -1208,17 +1208,16 @@ html:not(.js) .services-tabs {
 /* 15. Retour en haut, visionneuse
    ========================================================================== */
 
-.back-to-top {
+.back-to-top,
+.social-float {
     position: fixed;
     right: 24px;
-    bottom: 24px;
     z-index: 90;
     display: grid;
     place-items: center;
     width: 48px;
     height: 48px;
     color: #fff;
-    background-color: var(--primary-color);
     border-radius: 50%;
     opacity: 0;
     visibility: hidden;
@@ -1226,14 +1225,26 @@ html:not(.js) .services-tabs {
     transition: opacity var(--transition), visibility var(--transition), transform var(--transition), background-color var(--transition);
 }
 
-.back-to-top.is-visible {
+.back-to-top { 
+    bottom: 24px; 
+    background-color: var(--primary-color); 
+}
+.social-float { 
+    bottom: 84px; 
+    background-color: #1877f2; } /* 24 + 48 + 12 d'espace */
+
+.back-to-top.is-visible,
+.social-float.is-visible {
     opacity: 1;
     visibility: visible;
     transform: none;
 }
 
-.back-to-top:hover {
-    background-color: var(--primary-dark);
+.back-to-top:hover { 
+    background-color: var(--primary-dark); 
+}
+.social-float:hover { 
+    background-color: #145dbf; 
 }
 
 .lightbox {

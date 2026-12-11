@@ -4,7 +4,11 @@
 
 @section('content')
 <p style="margin-bottom:1rem"><a class="btn btn-ghost" href="{{ route('admin.team.index') }}">← Retour</a></p>
-
+<x-breadcrumb :items="[
+    ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+    ['label' => 'Équipe', 'url' => route('admin.team.index')],
+    ['label' => $member->exists ? $member->name : 'Nouveau membre'],
+]" />
 <form method="POST" class="card" style="margin-bottom:1rem"
       action="{{ $member->exists ? route('admin.team.update', $member) : route('admin.team.store') }}">
     @csrf

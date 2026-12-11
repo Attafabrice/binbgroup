@@ -4,6 +4,10 @@
 @section('nav') @include('client._nav') @endsection
 
 @section('content')
+<x-breadcrumb :items="[
+    ['label' => 'Tableau de bord', 'url' => route('client.dashboard'), 'icon' => 'fa-home'],
+    ['label' => 'Mes demandes'],
+]" />
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
     <h2 style="font-size: 1.25rem; margin: 0; color: var(--c-text);">Historique de mes demandes</h2>
     <a class="btn btn-primary" href="{{ route('client.requests.create') }}">

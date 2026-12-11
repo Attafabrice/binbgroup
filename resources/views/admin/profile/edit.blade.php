@@ -5,6 +5,10 @@
 
 @section('content')
 <div style="max-width: 800px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Mon profil'],
+    ]" />
 
     {{-- ========================================== --}}
     {{-- Photo de profil                           --}}

@@ -87,6 +87,12 @@ body {
     background: var(--c-surface);
     border-bottom: 1px solid var(--c-border);
     padding: .75rem 1.5rem;
+    
+    /* Ajouts pour rendre la navbar fixe */
+    position: sticky;
+    top: 0;
+    z-index: 40; /* Plus élevé que le contenu, mais sous la sidebar (30) ou l'overlay (20) si tu veux qu'elle soit recouverte */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02); /* Petite ombre pour la séparer du contenu qui défile */
 }
 
 .topbar-user {
@@ -216,7 +222,8 @@ input:focus {
 
 .auth-card .btn {
     width: 100%;
-}.table {
+}
+.table {
     width: 100%;
     border-collapse: collapse;
 }
@@ -591,6 +598,21 @@ tr.unread td {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
 }
+/* Ajout pour le logo image dans le footer */
+.footer-brand img,
+.footer .logo img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+    mix-blend-mode: screen; /* Enlève le fond blanc sur fond noir */
+}
+
+.footer .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
 .admin-footer-brand .logo-img {
     width: 48px; /* Ajuste la taille selon ton besoin */
@@ -675,22 +697,128 @@ tr.unread td {
     color: #fff;
 }
 
-/* Responsive */
+/* =========================================================
+   SECTION RESPONSIVE (Tablettes & Mobiles)
+   ========================================================= */
+
+/* --- Tablettes (<= 1024px) --- */
 @media (max-width: 1024px) {
     .admin-footer-grid {
         grid-template-columns: 1fr 1fr;
     }
 }
 
-@media (max-width: 768px) {
-    .admin-footer-grid {
-        grid-template-columns: 1fr;
-        gap: 32px;
+/* --- Menu Mobile & Topbar (<= 900px) --- */
+@media (max-width: 900px) {
+    /* 1. Sidebar off-canvas */
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
     }
 
-    .admin-footer-bottom {
-        flex-direction: column;
-        text-align: center;
+    .main {
+        margin-left: 0;
+    }
+
+    /* 2. Bouton Burger */
+    .burger {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 1.4rem;
+        cursor: pointer;
+    }
+
+    /* 3. Ouverture du menu (Checkbox Hack) */
+    .nav-toggle:checked ~ .sidebar {
+        transform: none;
+    }
+
+    .nav-toggle:checked ~ .nav-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 20;
+    }
+
+    /* 4. Ajustements de la Topbar */
+    .topbar {
+        gap: .5rem;
+        padding: .5rem 1rem;
+    }
+
+    .topbar-title {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .topbar-name {
+        display: none; /* Cache le nom, garde l'avatar */
+    }
+
+    .content {
+        padding: 1rem;
+    }
+}
+
+/* --- Tablettes verticales (<= 768px) --- */
+@media (max-width: 768px) {
+    /* Footer centré */
+    .admin-footer-grid {
+        text-align: center;
+        justify-items: center;
+    }
+
+    .admin-footer-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .75rem;
+    }
+
+    .admin-footer-brand p {
+        margin-inline: auto;
+    }
+
+    .admin-footer-col ul {
+        justify-items: center;
+    }
+     .footer-grid {
+        text-align: center;
+        justify-items: center;
+    }
+
+    .footer-brand p {
+        margin-inline: auto; /* Centre le texte de présentation */
+    }
+
+    .footer-column ul {
+        justify-items: center;
+    }
+}
+
+/* --- Petits Mobiles (<= 480px) --- */
+@media (max-width: 480px) {
+    /* Bouton Déconnexion : on cache le texte, on garde l'icône */
+    .logout-text {
+        display: none;
+    }
+    
+    .topbar-user form button {
+        padding: 0.5rem 0.6rem;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Ajustement global des boutons */
+    .btn-ghost {
+        padding: .5rem .6rem;
     }
 }

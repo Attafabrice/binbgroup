@@ -5,6 +5,11 @@
 
 @section('content')
 <div style="max-width: 900px; margin: 0 auto;">
+    <x-breadcrumb :items="[
+        ['label' => 'Tableau de bord', 'url' => route('admin.dashboard'), 'icon' => 'fa-home'],
+        ['label' => 'Rôles', 'url' => route('admin.roles.index')],
+        ['label' => $role->exists ? $role->name : 'Nouveau rôle'],
+    ]" />
 
     <div style="margin-bottom: 1.5rem;">
         <h2 style="margin: 0; font-size: 1.25rem; color: var(--c-text);">
